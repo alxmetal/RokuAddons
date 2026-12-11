@@ -449,8 +449,19 @@ sub showSection(sectionName)
         clearScreen()
         m.screen = "section"
         addText(m.screenGroup, sectionName, 112, 45, 700, 60, "font:LargeSystemFont", "0xD6B56DFF")
+        m.currentSection = sectionName
         addText(m.screenGroup, "SECCION GENERAL DE ROKUADDONS", 115, 125, 1000, 45, "font:MediumSystemFont", "0xCCCCCCFF")
         drawIconRail()
+    end if
+end sub
+
+sub redrawCurrentPage()
+    if m.currentSection = "globalHome"
+        showHome()
+    else if m.currentSection = "BUSCAR"
+        showSection("BUSCAR")
+    else
+        showCatalogScreen(m.currentSection)
     end if
 end sub
 
@@ -584,11 +595,11 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
     if m.screen = "home" or m.screen = "platform" or m.screen = "section"
         if key = "up"
             m.railIndex = (m.railIndex + 7) mod 8
-            showCurrentRailScreen()
+            redrawCurrentPage()
             return true
         else if key = "down"
             m.railIndex = (m.railIndex + 1) mod 8
-            showCurrentRailScreen()
+            redrawCurrentPage()
             return true
         else if key = "OK"
             openRailSelection()
@@ -621,8 +632,12 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
     end if
 
     if m.screen = "section" and key = "back"
-        m.railIndex = 1
-        showHome()
+        if m.sectionOrigin = "settings"
+            showSettings()
+        else
+            m.railIndex = 1
+            showHome()
+        end if
         return true
     end if
 
