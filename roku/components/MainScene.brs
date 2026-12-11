@@ -58,9 +58,11 @@ sub init()
         "APPLE TV"
     ]
     m.platformIndex = 0
-    m.platformOrigin = "home"
+    m.activePlatform = 0
+    m.platformPickerOpen = false
+    m.currentSection = "platformHome"
     m.railIndex = 1
-    m.railItems = ["BUSCAR", "INICIO", "PELICULAS", "SERIES", "TV EN VIVO", "COLECCION", "AJUSTES", "NETFLIX", "DISNEY+", "MAX", "PRIME VIDEO", "PARAMOUNT+", "APPLE TV"]
+    m.railItems = ["BUSCAR", "INICIO", "PELICULAS", "SERIES", "TV EN VIVO", "COLECCION", "AJUSTES", "PLATAFORMAS"]
 
     m.top.setFocus(true)
     showSplash()
@@ -149,26 +151,37 @@ end sub
 sub showHome()
     clearScreen()
     m.screen = "home"
+    m.currentSection = "globalHome"
 
-    ' Arte principal y oscurecido para mantener legibles los textos.
-    addPoster(m.screenGroup, "https://image.tmdb.org/t/p/w1280/56v2KjBlU4XaOv9rVYEQypROD7P.jpg", 78, 0, 1202, 405)
-    addRect(m.screenGroup, 78, 0, 1202, 405, "0x000000FF", 0.48)
-    addRect(m.screenGroup, 78, 0, 1202, 405, "0x000000FF", 0.22)
+    addRect(m.screenGroup, 0, 0, 1280, 720, "0x050505FF", 1)
+    addPoster(m.screenGroup, "https://image.tmdb.org/t/p/w1280/56v2KjBlU4XaOv9rVYEQypROD7P.jpg", 78, 0, 1202, 300)
+    addRect(m.screenGroup, 78, 0, 1202, 300, "0x000000FF", 0.48)
+    addText(m.screenGroup, "ROKUADDONS", 120, 28, 360, 42, "font:LargeSystemFont", "0xD6B56DFF")
+    addText(m.screenGroup, "INICIO · DESCUBRE EN TODAS TUS PLATAFORMAS", 120, 100, 900, 32, "font:SmallSystemFont", "0xFFFFFFFF")
+    addText(m.screenGroup, "Una sola portada para explorar todos tus catálogos", 120, 145, 850, 55, "font:LargeSystemFont", "0xFFFFFFFF")
+    addText(m.screenGroup, "NETFLIX  ·  DISNEY+  ·  MAX  ·  PRIME VIDEO  ·  PARAMOUNT+  ·  APPLE TV", 120, 225, 1050, 30, "font:SmallSystemFont", "0xDDDDDDFF")
 
-    addText(m.screenGroup, "ROKUADDONS", 125, 28, 300, 42, "font:LargeSystemFont", "0xD6B56DFF")
-    addText(m.screenGroup, "SERIE DESTACADA", 125, 105, 450, 30, "font:SmallSystemFont", "0xE50914FF")
-    addText(m.screenGroup, "STRANGER", 120, 145, 690, 72, "font:LargeSystemFont", "0xFFFFFFFF")
-    addText(m.screenGroup, "THINGS", 120, 208, 690, 72, "font:LargeSystemFont", "0xFFFFFFFF")
-    addText(m.screenGroup, "Un pueblo pequeño. Un misterio enorme. Una aventura extraordinaria.", 125, 295, 720, 55, "font:MediumSystemFont", "0xEEEEEEFF")
-    addRect(m.screenGroup, 125, 355, 150, 42, "0xFFFFFFFF", 1)
-    addText(m.screenGroup, "▶  REPRODUCIR", 135, 355, 140, 42, "font:SmallSystemFont", "0x111111FF")
-    addRect(m.screenGroup, 290, 355, 155, 42, "0x555555FF", 0.92)
-    addText(m.screenGroup, "MAS INFORMACION", 298, 355, 140, 42, "font:SmallSystemFont", "0xFFFFFFFF")
-
-    addText(m.screenGroup, "TENDENCIAS AHORA", 122, 422, 520, 32, "font:MediumSystemFont", "0xFFFFFFFF")
-    drawPosterRow()
-
+    addText(m.screenGroup, "RECOMENDADOS DE TUS PLATAFORMAS", 112, 325, 900, 32, "font:MediumSystemFont", "0xFFFFFFFF")
+    drawGlobalRows()
     drawIconRail()
+end sub
+
+sub drawGlobalRows()
+    names = ["NETFLIX", "DISNEY+", "MAX", "PRIME VIDEO", "PARAMOUNT+", "APPLE TV"]
+    urls = [
+        "https://image.tmdb.org/t/p/w342/x2LSRK2Cm7MZhjluni1msVJ3wDF.jpg",
+        "https://image.tmdb.org/t/p/w342/9PFonBhy4cQy7Jz20NpMygczOkv.jpg",
+        "https://image.tmdb.org/t/p/w342/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg",
+        "https://image.tmdb.org/t/p/w342/jSziioSwPVrOy9Yow3XhWIBDjq1.jpg"
+    ]
+    for row = 0 to 1
+        y = 365 + (row * 158)
+        addText(m.screenGroup, names[row * 3] + "  ·  " + names[row * 3 + 1] + "  ·  " + names[row * 3 + 2], 115, y, 1000, 28, "font:MediumSystemFont", "0xD6B56DFF")
+        for i = 0 to 3
+            x = 120 + (i * 205)
+            addPoster(m.screenGroup, urls[(i + row) mod 4], x, y + 32, 150, 100)
+        end for
+    end for
 end sub
 
 sub addPoster(parent, uri, x, y, w, h)
@@ -201,55 +214,127 @@ sub drawIconRail()
     addRect(m.screenGroup, 0, 0, 78, 720, "0x050505FF", 1)
     addText(m.screenGroup, "R", 18, 12, 44, 40, "font:LargeSystemFont", "0xD6B56DFF")
 
-    navMarks = ["⌕", "⌂", "▣", "▤", "▥", "▧", "⚙"]
-    for i = 0 to 6
-        y = 62 + (i * 52)
+    navMarks = ["⌕", "⌂", "▣", "▤", "▥", "▧", "⚙", "◈"]
+    for i = 0 to 7
+        y = 62 + (i * 48)
         if m.railIndex = i
-            addRect(m.screenGroup, 9, y, 60, 46, "0x303030FF", 1)
-            addRect(m.screenGroup, 9, y, 4, 46, "0xE50914FF", 1)
+            addRect(m.screenGroup, 9, y, 60, 43, "0x303030FF", 1)
+            addRect(m.screenGroup, 9, y, 4, 43, "0xE50914FF", 1)
             iconColor = "0xFFFFFFFF"
         else
             iconColor = "0x999999FF"
         end if
-        addText(m.screenGroup, navMarks[i], 17, y, 46, 46, "font:LargeSystemFont", iconColor)
+        addText(m.screenGroup, navMarks[i], 17, y, 46, 43, "font:LargeSystemFont", iconColor)
     end for
+    if m.railIndex = 7
+        addText(m.screenGroup, "PLATAFORMAS", 82, 405, 180, 28, "font:SmallSystemFont", "0xD6B56DFF")
+    end if
+end sub
 
-    addRect(m.screenGroup, 17, 430, 44, 2, "0x555555FF", 1)
-    platformMarks = ["N", "D+", "M", "P", "P+", "A"]
+sub drawPlatformPicker()
+    addRect(m.screenGroup, 82, 495, 1198, 225, "0x080B14FF", 0.98)
+    addText(m.screenGroup, "ELIGE UNA PLATAFORMA", 112, 510, 700, 35, "font:MediumSystemFont", "0xFFFFFFFF")
     for i = 0 to 5
-        y = 442 + (i * 43)
-        railItem = i + 7
-        if m.railIndex = railItem
-            addRect(m.screenGroup, 9, y, 60, 38, "0x303030FF", 1)
-            addRect(m.screenGroup, 9, y, 4, 38, "0xD6B56DFF", 1)
-            iconColor = "0xFFFFFFFF"
+        x = 112 + (i * 185)
+        if i = m.platformIndex
+            addRect(m.screenGroup, x - 6, 560, 166, 105, "0xD6B56DFF", 1)
+            addRect(m.screenGroup, x, 566, 154, 93, "0x171717FF", 1)
+            txtColor = "0xFFFFFFFF"
         else
-            iconColor = "0x999999FF"
+            addRect(m.screenGroup, x, 566, 154, 93, "0x202020FF", 1)
+            txtColor = "0xAAAAAAFF"
         end if
-        addText(m.screenGroup, platformMarks[i], 13, y, 52, 38, "font:SmallSystemFont", iconColor)
+        addText(m.screenGroup, m.platformNames[i], x + 5, 585, 144, 48, "font:MediumSystemFont", txtColor)
     end for
+    addText(m.screenGroup, "IZQUIERDA / DERECHA: ELEGIR     OK: CAMBIAR INTERFAZ     BACK: CERRAR", 112, 675, 1080, 28, "font:SmallSystemFont", "0xAAAAAAFF")
+end sub
+
+sub showPlatformPicker()
+    if m.currentSection = "globalHome"
+        showHome()
+    else
+        showCatalogScreen(m.currentSection)
+    end if
+    drawPlatformPicker()
 end sub
 
 sub showPlatformScreen(platformName as String)
+    m.activePlatform = m.platformIndex
+    m.currentSection = "platformHome"
+    showCatalogScreen("platformHome")
+end sub
+
+sub showCatalogScreen(sectionName as String)
     clearScreen()
     m.screen = "platform"
-    m.currentPlatform = platformName
+    m.currentSection = sectionName
 
-    addRect(m.screenGroup, 0, 0, 1280, 720, "0x050505FF", 1)
+    platformName = m.platformNames[m.activePlatform]
     accent = "0xE50914FF"
-    if platformName = "DISNEY+" then accent = "0x183B78FF"
-    if platformName = "MAX" then accent = "0x6A5ACDFF"
-    if platformName = "PRIME VIDEO" then accent = "0x00A8E0FF"
-    if platformName = "PARAMOUNT+" then accent = "0x2877BFFF"
-    if platformName = "APPLE TV" then accent = "0x777777FF"
-    addRect(m.screenGroup, 78, 0, 1202, 8, accent, 1)
-    addText(m.screenGroup, platformName, 115, 55, 1000, 72, "font:LargeSystemFont", "0xFFFFFFFF")
-    addText(m.screenGroup, "EXPLORAR " + platformName, 118, 145, 700, 34, "font:MediumSystemFont", accent)
-    addPoster(m.screenGroup, "https://image.tmdb.org/t/p/w342/x2LSRK2Cm7MZhjluni1msVJ3wDF.jpg", 60, 250, 155, 225)
-    addPoster(m.screenGroup, "https://image.tmdb.org/t/p/w342/9PFonBhy4cQy7Jz20NpMygczOkv.jpg", 235, 250, 155, 225)
-    addPoster(m.screenGroup, "https://image.tmdb.org/t/p/w342/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg", 410, 250, 155, 225)
-    addText(m.screenGroup, "Muestras visuales: el catalogo real se conectara a los addons en la siguiente etapa.", 60, 520, 1050, 60, "font:SmallSystemFont", "0xAAAAAAFF")
+    bg = "0x080808FF"
+    if platformName = "DISNEY+"
+        accent = "0x36A9EFFF"
+        bg = "0x07152FFF"
+    else if platformName = "MAX"
+        accent = "0x8067EFFF"
+        bg = "0x100A20FF"
+    else if platformName = "PRIME VIDEO"
+        accent = "0x00A8E0FF"
+        bg = "0x061522FF"
+    else if platformName = "PARAMOUNT+"
+        accent = "0x4A9BFFFF"
+        bg = "0x07182BFF"
+    else if platformName = "APPLE TV"
+        accent = "0xDADADAFF"
+        bg = "0x101010FF"
+    end if
+
+    addRect(m.screenGroup, 0, 0, 1280, 720, bg, 1)
+    addRect(m.screenGroup, 78, 0, 1202, 7, accent, 1)
+    addText(m.screenGroup, platformName, 112, 28, 700, 62, "font:LargeSystemFont", accent)
+
+    if sectionName = "platformHome"
+        heading = "ORIGINALES Y DESTACADOS"
+        addText(m.screenGroup, "EXPLORA EL UNIVERSO DE " + platformName, 115, 105, 1000, 34, "font:MediumSystemFont", "0xFFFFFFFF")
+    else if sectionName = "PELICULAS"
+        heading = "TOP 10 · PELICULAS NUEVAS"
+        addText(m.screenGroup, "PELICULAS DE " + platformName, 115, 105, 1000, 34, "font:MediumSystemFont", "0xFFFFFFFF")
+    else if sectionName = "SERIES"
+        heading = "TOP 10 · SERIES NUEVAS"
+        addText(m.screenGroup, "SERIES DE " + platformName, 115, 105, 1000, 34, "font:MediumSystemFont", "0xFFFFFFFF")
+    else if sectionName = "TV EN VIVO"
+        heading = "EN DIRECTO Y CANALES"
+        addText(m.screenGroup, "TV EN VIVO · " + platformName, 115, 105, 1000, 34, "font:MediumSystemFont", "0xFFFFFFFF")
+    else
+        heading = "MI COLECCION"
+        addText(m.screenGroup, "GUARDADOS DE " + platformName, 115, 105, 1000, 34, "font:MediumSystemFont", "0xFFFFFFFF")
+    end if
+
+    addPoster(m.screenGroup, "https://image.tmdb.org/t/p/w1280/56v2KjBlU4XaOv9rVYEQypROD7P.jpg", 78, 155, 1202, 205)
+    addRect(m.screenGroup, 78, 155, 1202, 205, "0x000000FF", 0.60)
+    addText(m.screenGroup, heading, 118, 205, 900, 48, "font:LargeSystemFont", "0xFFFFFFFF")
+    addText(m.screenGroup, "Carriles y portadas de ejemplo · catálogo real pendiente de conectar", 118, 275, 900, 32, "font:SmallSystemFont", "0xDDDDDDFF")
+
+    addText(m.screenGroup, heading, 112, 382, 1000, 32, "font:MediumSystemFont", accent)
+    drawTopTenRow()
+    addText(m.screenGroup, "NUEVOS LANZAMIENTOS     ·     RECOMENDADOS     ·     TENDENCIAS", 112, 665, 1080, 28, "font:SmallSystemFont", "0xAAAAAAFF")
     drawIconRail()
+end sub
+
+sub drawTopTenRow()
+    posterUrls = [
+        "https://image.tmdb.org/t/p/w342/x2LSRK2Cm7MZhjluni1msVJ3wDF.jpg",
+        "https://image.tmdb.org/t/p/w342/9PFonBhy4cQy7Jz20NpMygczOkv.jpg",
+        "https://image.tmdb.org/t/p/w342/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg",
+        "https://image.tmdb.org/t/p/w342/jSziioSwPVrOy9Yow3XhWIBDjq1.jpg",
+        "https://image.tmdb.org/t/p/w342/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg",
+        "https://image.tmdb.org/t/p/w342/7WUHnWGx5OO145IRxPDUkQSh4C7.jpg"
+    ]
+    for i = 0 to 5
+        x = 122 + (i * 185)
+        addText(m.screenGroup, Str(i + 1), x - 18, 430, 68, 100, "font:LargeSystemFont", "0xFFFFFFFF")
+        addPoster(m.screenGroup, posterUrls[i], x + 24, 425, 130, 190)
+    end for
 end sub
 
 sub drawMenu()
@@ -344,38 +429,59 @@ sub showConnection()
 end sub
 
 sub showSection(sectionName)
-    clearScreen()
-    m.screen = "section"
-
-    addText(m.screenGroup, sectionName, 55, 40, 700, 60, "font:LargeSystemFont", "0xD6B56DFF")
-    addText(m.screenGroup, "ESTA SECCION SE CONECTARA A LOS CATALOGOS Y SERVICIOS.", 58, 125, 1000, 45, "font:MediumSystemFont", "0xCCCCCCFF")
-    addText(m.screenGroup, "USA ARRIBA / ABAJO PARA NAVEGAR LOS ICONOS. OK PARA ABRIR.", 58, 650, 900, 35, "font:SmallSystemFont", "0x777777FF")
-    drawIconRail()
+    if sectionName = "BUSCAR"
+        clearScreen()
+        m.screen = "section"
+        m.currentSection = "BUSCAR"
+        addText(m.screenGroup, "BUSQUEDA GENERAL", 112, 45, 850, 60, "font:LargeSystemFont", "0xD6B56DFF")
+        addText(m.screenGroup, "BUSCA EN TODOS LOS CATALOGOS Y PLATAFORMAS", 115, 125, 950, 35, "font:MediumSystemFont", "0xFFFFFFFF")
+        addRect(m.screenGroup, 112, 190, 1000, 68, "0x202020FF", 1)
+        addText(m.screenGroup, "Escribe el titulo que quieres encontrar...", 140, 190, 900, 68, "font:MediumSystemFont", "0x888888FF")
+        addText(m.screenGroup, "NETFLIX  ·  DISNEY+  ·  MAX  ·  PRIME VIDEO  ·  PARAMOUNT+  ·  APPLE TV", 115, 300, 1050, 35, "font:SmallSystemFont", "0xAAAAAAFF")
+        addText(m.screenGroup, "La busqueda unificada se conectara cuando esten disponibles los catalogos de los addons.", 115, 360, 1050, 45, "font:SmallSystemFont", "0x777777FF")
+        drawIconRail()
+    else if sectionName = "PELICULAS" or sectionName = "SERIES" or sectionName = "TV EN VIVO" or sectionName = "COLECCION"
+        showCatalogScreen(sectionName)
+    else
+        clearScreen()
+        m.screen = "section"
+        addText(m.screenGroup, sectionName, 112, 45, 700, 60, "font:LargeSystemFont", "0xD6B56DFF")
+        addText(m.screenGroup, "SECCION GENERAL DE ROKUADDONS", 115, 125, 1000, 45, "font:MediumSystemFont", "0xCCCCCCFF")
+        drawIconRail()
+    end if
 end sub
 
 sub showCurrentRailScreen()
-    if m.railIndex >= 7
-        showPlatformScreen(m.platformNames[m.railIndex - 7])
-    else
-        if m.railIndex = 1
-            showHome()
-        else
-            showSection(m.railItems[m.railIndex])
-        end if
+    if m.railIndex = 1
+        showHome()
+    else if m.railIndex = 0
+        showSection("BUSCAR")
+    else if m.railIndex = 2
+        showSection("PELICULAS")
+    else if m.railIndex = 3
+        showSection("SERIES")
+    else if m.railIndex = 4
+        showSection("TV EN VIVO")
+    else if m.railIndex = 5
+        showSection("COLECCION")
+    else if m.railIndex = 6
+        m.settingsIndex = 0
+        showSettings()
+    else if m.railIndex = 7
+        showPlatformPicker()
     end if
 end sub
 
 sub openRailSelection()
-    if m.railIndex >= 7
-        m.platformIndex = m.railIndex - 7
-        showPlatformScreen(m.platformNames[m.platformIndex])
-    else if m.railIndex = 1
-        showHome()
+    if m.railIndex = 7
+        m.platformPickerOpen = true
+        m.platformIndex = m.activePlatform
+        showPlatformPicker()
     else if m.railIndex = 6
         m.settingsIndex = 0
         showSettings()
     else
-        showSection(m.railItems[m.railIndex])
+        showCurrentRailScreen()
     end if
 end sub
 
@@ -442,15 +548,39 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         end if
     end if
 
+    if m.platformPickerOpen
+        if key = "left"
+            m.platformIndex = (m.platformIndex + 5) mod 6
+            showPlatformPicker()
+            return true
+        else if key = "right"
+            m.platformIndex = (m.platformIndex + 1) mod 6
+            showPlatformPicker()
+            return true
+        else if key = "OK"
+            m.activePlatform = m.platformIndex
+            m.platformPickerOpen = false
+            m.currentSection = "platformHome"
+            showCatalogScreen("platformHome")
+            return true
+        else if key = "back"
+            m.platformPickerOpen = false
+            if m.currentSection = "globalHome"
+                showHome()
+            else
+                showCatalogScreen(m.currentSection)
+            end if
+            return true
+        end if
+    end if
+
     if m.screen = "home" or m.screen = "platform" or m.screen = "section"
         if key = "up"
-            m.railIndex = (m.railIndex + 12) mod 13
-            if m.railIndex >= 7 then m.platformIndex = m.railIndex - 7
+            m.railIndex = (m.railIndex + 7) mod 8
             showCurrentRailScreen()
             return true
         else if key = "down"
-            m.railIndex = (m.railIndex + 1) mod 13
-            if m.railIndex >= 7 then m.platformIndex = m.railIndex - 7
+            m.railIndex = (m.railIndex + 1) mod 8
             showCurrentRailScreen()
             return true
         else if key = "OK"
@@ -461,12 +591,35 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
                 m.railIndex = 1
                 showHome()
             else
-                m.menuOpen = false
+                m.railIndex = 1
                 showHome()
             end if
             return true
         end if
     end if
+
+    if m.screen = "settings"
+        if key = "back"
+            m.railIndex = 1
+            showHome()
+            return true
+        end if
+    end if
+
+    if m.screen = "addons" or m.screen = "connection"
+        if key = "back"
+            showSettings()
+            return true
+        end if
+    end if
+
+    if m.screen = "section" and key = "back"
+        m.railIndex = 1
+        showHome()
+        return true
+    end if
+
+
 
     if m.screen = "settings"
         if key = "up"
