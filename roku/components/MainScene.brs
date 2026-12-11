@@ -49,6 +49,17 @@ sub init()
 
     m.addonEnabled = [true, true, true]
 
+    m.platformNames = [
+        "NETFLIX",
+        "DISNEY+",
+        "MAX",
+        "PRIME VIDEO",
+        "PARAMOUNT+",
+        "APPLE TV"
+    ]
+    m.platformIndex = 0
+    m.platformOrigin = "home"
+
     m.top.setFocus(true)
     showSplash()
 end sub
@@ -136,6 +147,7 @@ end sub
 sub showHome()
     clearScreen()
     m.screen = "home"
+    m.platformScreen = false
 
     addText(m.screenGroup, "ROKUADDONS", 48, 24, 300, 42, "font:LargeSystemFont", "0xD6B56DFF")
 
@@ -143,19 +155,21 @@ sub showHome()
     addText(m.screenGroup, "PELICULAS", 510, 25, 120, 35, "font:SmallSystemFont", "0xAAAAAAFF")
     addText(m.screenGroup, "SERIES", 650, 25, 100, 35, "font:SmallSystemFont", "0xAAAAAAFF")
 
-    addRect(m.screenGroup, 0, 90, 1280, 270, "0x111111FF", 1)
-    addRect(m.screenGroup, 0, 90, 1280, 270, "0x000000FF", 0.30)
+    drawPlatformColumn()
 
-    addText(m.screenGroup, "DESTACADO", 65, 135, 250, 35, "font:MediumSystemFont", "0xD6B56DFF")
-    addText(m.screenGroup, "DESCUBRE TU PROXIMA HISTORIA", 65, 190, 760, 65, "font:LargeSystemFont", "0xFFFFFFFF")
-    addText(m.screenGroup, "Peliculas y series organizadas en un solo lugar.", 68, 260, 700, 40, "font:MediumSystemFont", "0xCCCCCCFF")
-    addText(m.screenGroup, "TUS CATALOGOS, TU ENTRETENIMIENTO", 68, 315, 650, 35, "font:SmallSystemFont", "0xD6B56DFF")
+    addRect(m.screenGroup, 275, 90, 960, 270, "0x111111FF", 1)
+    addRect(m.screenGroup, 275, 90, 960, 270, "0x000000FF", 0.30)
 
-    addText(m.screenGroup, "PELICULAS POPULARES", 55, 375, 500, 38, "font:MediumSystemFont", "0xFFFFFFFF")
-    drawCards(55, 420, ["ACCION", "AVENTURA", "DRAMA", "COMEDIA", "CIENCIA FICCION"])
+    addText(m.screenGroup, "DESTACADO", 315, 135, 250, 35, "font:MediumSystemFont", "0xD6B56DFF")
+    addText(m.screenGroup, "DESCUBRE TU PROXIMA HISTORIA", 315, 190, 850, 65, "font:LargeSystemFont", "0xFFFFFFFF")
+    addText(m.screenGroup, "Peliculas y series organizadas en un solo lugar.", 318, 260, 850, 40, "font:MediumSystemFont", "0xCCCCCCFF")
+    addText(m.screenGroup, "TUS CATALOGOS, TU ENTRETENIMIENTO", 318, 315, 800, 35, "font:SmallSystemFont", "0xD6B56DFF")
 
-    addText(m.screenGroup, "SERIES PARA DESCUBRIR", 55, 525, 500, 35, "font:MediumSystemFont", "0xFFFFFFFF")
-    drawCards(55, 570, ["NOVEDADES", "POPULARES", "RECOMENDADAS", "CLASICAS", "MAS VISTAS"])
+    addText(m.screenGroup, "PELICULAS POPULARES", 280, 375, 500, 38, "font:MediumSystemFont", "0xFFFFFFFF")
+    drawCards(280, 420, ["ACCION", "AVENTURA", "DRAMA", "COMEDIA", "CIENCIA FICCION"])
+
+    addText(m.screenGroup, "SERIES PARA DESCUBRIR", 280, 525, 500, 35, "font:MediumSystemFont", "0xFFFFFFFF")
+    drawCards(280, 570, ["NOVEDADES", "POPULARES", "RECOMENDADAS", "CLASICAS", "MAS VISTAS"])
 
     if m.menuOpen
         drawMenu()
@@ -172,6 +186,37 @@ sub drawCards(startX, top, names)
         addRect(m.screenGroup, x, top, 205, 85, colors[i], 1)
         addText(m.screenGroup, names[i], x + 8, top + 22, 190, 40, "font:SmallSystemFont", "0xFFFFFFFF")
     end for
+end sub
+
+sub drawPlatformColumn()
+    addRect(m.screenGroup, 28, 100, 220, 585, "0x080808FF", 1)
+    addText(m.screenGroup, "+", 42, 108, 190, 48, "font:LargeSystemFont", "0xD6B56DFF")
+    addText(m.screenGroup, "PLATAFORMAS", 48, 155, 180, 30, "font:SmallSystemFont", "0x888888FF")
+
+    for i = 0 to m.platformNames.count() - 1
+        y = 198 + (i * 76)
+        if i = m.platformIndex
+            addRect(m.screenGroup, 40, y, 195, 62, "0x292929FF", 1)
+            addRect(m.screenGroup, 40, y, 4, 62, "0xD6B56DFF", 1)
+            addText(m.screenGroup, m.platformNames[i], 55, y, 170, 62, "font:MediumSystemFont", "0xFFFFFFFF")
+        else
+            addText(m.screenGroup, m.platformNames[i], 55, y, 170, 62, "font:SmallSystemFont", "0xAAAAAAFF")
+        end if
+    end for
+end sub
+
+sub showPlatformScreen(platformName as String)
+    clearScreen()
+    m.screen = "platform"
+    m.currentPlatform = platformName
+
+    addRect(m.screenGroup, 0, 0, 1280, 720, "0x000000FF", 1)
+    addText(m.screenGroup, platformName, 60, 45, 800, 70, "font:LargeSystemFont", "0xFFFFFFFF")
+    addText(m.screenGroup, "CATALOGO DE " + platformName, 65, 135, 900, 40, "font:MediumSystemFont", "0xD6B56DFF")
+    addRect(m.screenGroup, 60, 205, 1160, 210, "0x151515FF", 1)
+    addText(m.screenGroup, "CONTENIDO DISPONIBLE", 90, 250, 650, 50, "font:LargeSystemFont", "0xFFFFFFFF")
+    addText(m.screenGroup, "Los titulos apareceran cuando los addons habilitados proporcionen este catalogo.", 90, 315, 1050, 55, "font:SmallSystemFont", "0xAAAAAAFF")
+    addText(m.screenGroup, "BACK: VOLVER A INICIO", 60, 655, 700, 35, "font:SmallSystemFont", "0x777777FF")
 end sub
 
 sub drawMenu()
@@ -360,7 +405,18 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
                 return true
             end if
         else
-            if key = "left"
+            if key = "up"
+                m.platformIndex = (m.platformIndex + m.platformNames.count() - 1) mod m.platformNames.count()
+                showHome()
+                return true
+            else if key = "down"
+                m.platformIndex = (m.platformIndex + 1) mod m.platformNames.count()
+                showHome()
+                return true
+            else if key = "OK"
+                showPlatformScreen(m.platformNames[m.platformIndex])
+                return true
+            else if key = "left"
                 m.menuOpen = true
                 showHome()
                 return true
@@ -369,6 +425,14 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
                 showHome()
                 return true
             end if
+        end if
+    end if
+
+    if m.screen = "platform"
+        if key = "back"
+            m.menuOpen = false
+            showHome()
+            return true
         end if
     end if
 
