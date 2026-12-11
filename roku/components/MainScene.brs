@@ -59,6 +59,8 @@ sub init()
     ]
     m.platformIndex = 0
     m.platformOrigin = "home"
+    m.railIndex = 1
+    m.railItems = ["BUSCAR", "INICIO", "PELICULAS", "SERIES", "TV EN VIVO", "COLECCION", "AJUSTES", "NETFLIX", "DISNEY+", "MAX", "PRIME VIDEO", "PARAMOUNT+", "APPLE TV"]
 
     m.top.setFocus(true)
     showSplash()
@@ -167,8 +169,6 @@ sub showHome()
     drawPosterRow()
 
     drawIconRail()
-
-    if m.menuOpen then drawMenu()
 end sub
 
 sub addPoster(parent, uri, x, y, w, h)
@@ -199,26 +199,34 @@ end sub
 
 sub drawIconRail()
     addRect(m.screenGroup, 0, 0, 78, 720, "0x050505FF", 1)
-    addText(m.screenGroup, "R", 19, 25, 42, 42, "font:LargeSystemFont", "0xD6B56DFF")
-    addText(m.screenGroup, "⌕", 18, 100, 44, 45, "font:LargeSystemFont", "0xFFFFFFFF")
-    addText(m.screenGroup, "⌂", 18, 170, 44, 45, "font:LargeSystemFont", "0xFFFFFFFF")
-    addRect(m.screenGroup, 15, 218, 48, 3, "0xE50914FF", 1)
-    addText(m.screenGroup, "▦", 18, 250, 44, 45, "font:LargeSystemFont", "0xAAAAAAFF")
-    addText(m.screenGroup, "▣", 18, 325, 44, 45, "font:LargeSystemFont", "0xAAAAAAFF")
-    addText(m.screenGroup, "▤", 18, 400, 44, 45, "font:LargeSystemFont", "0xAAAAAAFF")
-    addText(m.screenGroup, "+", 18, 478, 44, 45, "font:LargeSystemFont", "0xD6B56DFF")
+    addText(m.screenGroup, "R", 18, 12, 44, 40, "font:LargeSystemFont", "0xD6B56DFF")
 
-    ' Accesos compactos a plataformas bajo el boton +.
-    marks = ["N", "D+", "M", "P", "P+", "A"]
-    for i = 0 to 5
-        y = 528 + (i * 31)
-        if i = m.platformIndex
-            addRect(m.screenGroup, 13, y, 52, 30, "0x333333FF", 1)
-            addRect(m.screenGroup, 13, y, 3, 30, "0xD6B56DFF", 1)
-            addText(m.screenGroup, marks[i], 17, y, 44, 30, "font:SmallSystemFont", "0xFFFFFFFF")
+    navMarks = ["⌕", "⌂", "▣", "▤", "▥", "▧", "⚙"]
+    for i = 0 to 6
+        y = 62 + (i * 52)
+        if m.railIndex = i
+            addRect(m.screenGroup, 9, y, 60, 46, "0x303030FF", 1)
+            addRect(m.screenGroup, 9, y, 4, 46, "0xE50914FF", 1)
+            iconColor = "0xFFFFFFFF"
         else
-            addText(m.screenGroup, marks[i], 17, y, 44, 30, "font:SmallSystemFont", "0x999999FF")
+            iconColor = "0x999999FF"
         end if
+        addText(m.screenGroup, navMarks[i], 17, y, 46, 46, "font:LargeSystemFont", iconColor)
+    end for
+
+    addRect(m.screenGroup, 17, 430, 44, 2, "0x555555FF", 1)
+    platformMarks = ["N", "D+", "M", "P", "P+", "A"]
+    for i = 0 to 5
+        y = 442 + (i * 43)
+        railItem = i + 7
+        if m.railIndex = railItem
+            addRect(m.screenGroup, 9, y, 60, 38, "0x303030FF", 1)
+            addRect(m.screenGroup, 9, y, 4, 38, "0xD6B56DFF", 1)
+            iconColor = "0xFFFFFFFF"
+        else
+            iconColor = "0x999999FF"
+        end if
+        addText(m.screenGroup, platformMarks[i], 13, y, 52, 38, "font:SmallSystemFont", iconColor)
     end for
 end sub
 
@@ -228,14 +236,20 @@ sub showPlatformScreen(platformName as String)
     m.currentPlatform = platformName
 
     addRect(m.screenGroup, 0, 0, 1280, 720, "0x050505FF", 1)
-    addText(m.screenGroup, "ROKUADDONS", 55, 28, 320, 42, "font:MediumSystemFont", "0xD6B56DFF")
-    addText(m.screenGroup, platformName, 55, 105, 1000, 65, "font:LargeSystemFont", "0xFFFFFFFF")
-    addText(m.screenGroup, "CATALOGO", 60, 190, 500, 34, "font:MediumSystemFont", "0xD6B56DFF")
+    accent = "0xE50914FF"
+    if platformName = "DISNEY+" then accent = "0x183B78FF"
+    if platformName = "MAX" then accent = "0x6A5ACDFF"
+    if platformName = "PRIME VIDEO" then accent = "0x00A8E0FF"
+    if platformName = "PARAMOUNT+" then accent = "0x2877BFFF"
+    if platformName = "APPLE TV" then accent = "0x777777FF"
+    addRect(m.screenGroup, 78, 0, 1202, 8, accent, 1)
+    addText(m.screenGroup, platformName, 115, 55, 1000, 72, "font:LargeSystemFont", "0xFFFFFFFF")
+    addText(m.screenGroup, "EXPLORAR " + platformName, 118, 145, 700, 34, "font:MediumSystemFont", accent)
     addPoster(m.screenGroup, "https://image.tmdb.org/t/p/w342/x2LSRK2Cm7MZhjluni1msVJ3wDF.jpg", 60, 250, 155, 225)
     addPoster(m.screenGroup, "https://image.tmdb.org/t/p/w342/9PFonBhy4cQy7Jz20NpMygczOkv.jpg", 235, 250, 155, 225)
     addPoster(m.screenGroup, "https://image.tmdb.org/t/p/w342/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg", 410, 250, 155, 225)
     addText(m.screenGroup, "Muestras visuales: el catalogo real se conectara a los addons en la siguiente etapa.", 60, 520, 1050, 60, "font:SmallSystemFont", "0xAAAAAAFF")
-    addText(m.screenGroup, "BACK: VOLVER A INICIO", 55, 655, 700, 35, "font:SmallSystemFont", "0x777777FF")
+    drawIconRail()
 end sub
 
 sub drawMenu()
@@ -338,6 +352,32 @@ sub showSection(sectionName)
     addText(m.screenGroup, "PULSA BACK PARA REGRESAR.", 58, 650, 700, 35, "font:SmallSystemFont", "0x777777FF")
 end sub
 
+sub showCurrentRailScreen()
+    if m.railIndex >= 7
+        showPlatformScreen(m.platformNames[m.railIndex - 7])
+    else
+        if m.railIndex = 1
+            showHome()
+        else
+            showSection(m.railItems[m.railIndex])
+        end if
+    end if
+end sub
+
+sub openRailSelection()
+    if m.railIndex >= 7
+        m.platformIndex = m.railIndex - 7
+        showPlatformScreen(m.platformNames[m.platformIndex])
+    else if m.railIndex = 1
+        showHome()
+    else if m.railIndex = 6
+        m.settingsIndex = 0
+        showSettings()
+    else
+        showSection(m.railItems[m.railIndex])
+    end if
+end sub
+
 sub openMenuItem()
     selected = m.menuItems[m.menuIndex]
 
@@ -401,61 +441,33 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         end if
     end if
 
-    if m.screen = "home"
-        if m.menuOpen
-            if key = "up"
-                m.menuIndex = (m.menuIndex + 6) mod 7
+    if m.screen = "home" or m.screen = "platform"
+        if key = "up"
+            m.railIndex = (m.railIndex + 12) mod 13
+            if m.railIndex >= 7 then m.platformIndex = m.railIndex - 7
+            showCurrentRailScreen()
+            return true
+        else if key = "down"
+            m.railIndex = (m.railIndex + 1) mod 13
+            if m.railIndex >= 7 then m.platformIndex = m.railIndex - 7
+            showCurrentRailScreen()
+            return true
+        else if key = "OK"
+            openRailSelection()
+            return true
+        else if key = "left" or key = "back"
+            if m.screen = "platform"
+                m.railIndex = 1
                 showHome()
-                return true
-            else if key = "down"
-                m.menuIndex = (m.menuIndex + 1) mod 7
-                showHome()
-                return true
-            else if key = "right"
+            else
                 m.menuOpen = false
                 showHome()
-                return true
-            else if key = "OK"
-                openMenuItem()
-                return true
-            else if key = "back"
-                m.menuOpen = false
-                showHome()
-                return true
             end if
-        else
-            if key = "up"
-                m.platformIndex = (m.platformIndex + m.platformNames.count() - 1) mod m.platformNames.count()
-                showHome()
-                return true
-            else if key = "down"
-                m.platformIndex = (m.platformIndex + 1) mod m.platformNames.count()
-                showHome()
-                return true
-            else if key = "OK"
-                showPlatformScreen(m.platformNames[m.platformIndex])
-                return true
-            else if key = "left"
-                m.menuOpen = true
-                showHome()
-                return true
-            else if key = "back"
-                m.menuOpen = true
-                showHome()
-                return true
-            end if
-        end if
-    end if
-
-    if m.screen = "platform"
-        if key = "back"
-            m.menuOpen = false
-            showHome()
             return true
         end if
     end if
 
-    if m.screen = "settings"
+old platform key block    if m.screen = "settings"
         if key = "up"
             m.settingsIndex = (m.settingsIndex + 4) mod 5
             showSettings()
