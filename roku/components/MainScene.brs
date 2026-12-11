@@ -179,9 +179,9 @@ sub drawCards(startX, top, names)
     colors = ["0x263747FF", "0x493B35FF", "0x343A4FFF", "0x3F493BFF", "0x493447FF"]
 
     for i = 0 to 4
-        x = startX + (i * 235)
-        addRect(m.screenGroup, x, top, 205, 85, colors[i], 1)
-        addText(m.screenGroup, names[i], x + 8, top + 22, 190, 40, "font:SmallSystemFont", "0xFFFFFFFF")
+        x = startX + (i * 185)
+        addRect(m.screenGroup, x, top, 165, 85, colors[i], 1)
+        addText(m.screenGroup, names[i], x + 8, top + 22, 150, 40, "font:SmallSystemFont", "0xFFFFFFFF")
     end for
 end sub
 
