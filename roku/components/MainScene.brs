@@ -151,9 +151,6 @@ sub showHome()
 
     addText(m.screenGroup, "ROKUADDONS", 48, 24, 300, 42, "font:LargeSystemFont", "0xD6B56DFF")
 
-    addText(m.screenGroup, "INICIO", 390, 25, 100, 35, "font:SmallSystemFont", "0xFFFFFFFF")
-    addText(m.screenGroup, "PELICULAS", 510, 25, 120, 35, "font:SmallSystemFont", "0xAAAAAAFF")
-    addText(m.screenGroup, "SERIES", 650, 25, 100, 35, "font:SmallSystemFont", "0xAAAAAAFF")
 
     drawPlatformColumn()
 
@@ -174,7 +171,7 @@ sub showHome()
     if m.menuOpen
         drawMenu()
     else
-        addText(m.screenGroup, "PULSA IZQUIERDA PARA ABRIR EL MENU", 780, 28, 450, 30, "font:SmallSystemFont", "0x777777FF")
+        addText(m.screenGroup, "ARRIBA / ABAJO: PLATAFORMAS     OK: ABRIR     IZQUIERDA: MENU", 610, 28, 620, 30, "font:SmallSystemFont", "0x777777FF")
     end if
 end sub
 
