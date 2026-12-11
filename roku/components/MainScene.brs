@@ -209,9 +209,9 @@ sub drawIconRail()
     addText(m.screenGroup, "+", 18, 478, 44, 45, "font:LargeSystemFont", "0xD6B56DFF")
 
     ' Accesos compactos a plataformas bajo el boton +.
-    marks = ["N", "D+", "M", "P", "A"]
-    for i = 0 to 4
-        y = 535 + (i * 34)
+    marks = ["N", "D+", "M", "P", "P+", "A"]
+    for i = 0 to 5
+        y = 528 + (i * 31)
         if i = m.platformIndex
             addRect(m.screenGroup, 13, y, 52, 30, "0x333333FF", 1)
             addRect(m.screenGroup, 13, y, 3, 30, "0xD6B56DFF", 1)
