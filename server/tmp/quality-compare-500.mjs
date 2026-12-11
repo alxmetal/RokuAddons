@@ -59,7 +59,7 @@ const rows=sample.map(x=>({key:x.key,type:x.type,tmdbId:String(x.tmdbId),title:x
 for(const [provider,base] of Object.entries(sources)) {
   console.log('Consultando '+provider);
   await pool(rows,4,async(row,i)=>{
-    const imdb=(sample[i].idsOriginales||[]).find(x=>/^tt\\d+$/.test(x));
+    const imdb=(sample[i].idsOriginales||[]).find(x=>/^tt\d+$/.test(x));
     if(!imdb){row.providers[provider]={status:'no_imdb_id'};return;}
     try {
       const r=await get(`${base}/meta/${row.type}/${encodeURIComponent(imdb)}.json`,{accept:'application/json'});
@@ -99,7 +99,7 @@ const esc=x=>{const s=x==null?'':String(x);return /[",\\n]/.test(s)?'"'+s.replac
 const csv=[['key','type','tmdbId','title','provider','status','year','description','poster','posterBytes','posterWidth','posterHeight','backdrop','backdropBytes','backdropWidth','backdropHeight'].join(',')];
 for(const row of rows) for(const [p,d] of Object.entries(row.providers)) csv.push([row.key,row.type,row.tmdbId,row.title,p,d.status,d.year,d.description?1:0,d.posterUrl?1:0,d.poster?.bytes,d.poster?.width,d.poster?.height,d.backdropUrl?1:0,d.backdrop?.bytes,d.backdrop?.width,d.backdrop?.height].map(esc).join(','));
 await fs.writeFile(out+'/comparison-500.json',JSON.stringify({summary,items:rows},null,2));
-await fs.writeFile(out+'/comparison-500.csv',csv.join('\\n'));
+await fs.writeFile(out+'/comparison-500.csv',csv.join('\n'));
 await fs.writeFile(out+'/summary-500.json',JSON.stringify(summary,null,2));
-console.log('RESUMEN FINAL\\n'+JSON.stringify(summary,null,2));
+console.log('RESUMEN FINAL\n'+JSON.stringify(summary,null,2));
 console.log('Informes: '+out+'/');
