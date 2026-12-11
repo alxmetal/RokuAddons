@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component name="MainScene" extends="Scene">
+    <script type="text/brightscript" uri="MainScene.brs" />
+    <children>
+        <Rectangle
+            id="background"
+            width="1280"
+            height="720"
+            color="0x000000FF" />
+        <Group id="screenGroup" />
+        <Timer
+            id="splashTimer"
+            duration="2.5"
+            repeat="false" />
+    </children>
+</component>
