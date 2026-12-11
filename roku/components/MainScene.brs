@@ -207,13 +207,13 @@ sub showPlatformScreen(platformName as String)
     m.screen = "platform"
     m.currentPlatform = platformName
 
-    addRect(m.screenGroup, 0, 0, 1280, 720, "0x000000FF", 1)
-    addText(m.screenGroup, platformName, 60, 45, 800, 70, "font:LargeSystemFont", "0xFFFFFFFF")
-    addText(m.screenGroup, "CATALOGO DE " + platformName, 65, 135, 900, 40, "font:MediumSystemFont", "0xD6B56DFF")
-    addRect(m.screenGroup, 60, 205, 1160, 210, "0x151515FF", 1)
-    addText(m.screenGroup, "CONTENIDO DISPONIBLE", 90, 250, 650, 50, "font:LargeSystemFont", "0xFFFFFFFF")
-    addText(m.screenGroup, "Los titulos apareceran cuando los addons habilitados proporcionen este catalogo.", 90, 315, 1050, 55, "font:SmallSystemFont", "0xAAAAAAFF")
-    addText(m.screenGroup, "BACK: VOLVER A INICIO", 60, 655, 700, 35, "font:SmallSystemFont", "0x777777FF")
+    ' Pantalla unica de plataforma: sin paneles secundarios.
+    addRect(m.screenGroup, 0, 0, 1280, 8, "0xD6B56DFF", 1)
+    addText(m.screenGroup, "ROKUADDONS", 55, 28, 320, 42, "font:MediumSystemFont", "0xD6B56DFF")
+    addText(m.screenGroup, platformName, 55, 125, 1120, 82, "font:LargeSystemFont", "0xFFFFFFFF")
+    addText(m.screenGroup, "CATALOGO", 60, 218, 500, 38, "font:MediumSystemFont", "0xD6B56DFF")
+    addText(m.screenGroup, "Los titulos apareceran aqui cuando los addons habilitados proporcionen contenido para esta plataforma.", 60, 285, 1080, 90, "font:MediumSystemFont", "0xAAAAAAFF")
+    addText(m.screenGroup, "BACK: VOLVER A INICIO", 55, 655, 700, 35, "font:SmallSystemFont", "0x777777FF")
 end sub
 
 sub drawMenu()
