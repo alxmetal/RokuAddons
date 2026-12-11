@@ -147,57 +147,77 @@ end sub
 sub showHome()
     clearScreen()
     m.screen = "home"
-    m.platformScreen = false
 
-    addText(m.screenGroup, "ROKUADDONS", 48, 24, 300, 42, "font:LargeSystemFont", "0xD6B56DFF")
+    ' Arte principal y oscurecido para mantener legibles los textos.
+    addPoster(m.screenGroup, "https://image.tmdb.org/t/p/w1280/56v2KjBlU4XaOv9rVYEQypROD7P.jpg", 78, 0, 1202, 405)
+    addRect(m.screenGroup, 78, 0, 1202, 405, "0x000000FF", 0.48)
+    addRect(m.screenGroup, 78, 0, 1202, 405, "0x000000FF", 0.22)
 
+    addText(m.screenGroup, "ROKUADDONS", 125, 28, 300, 42, "font:LargeSystemFont", "0xD6B56DFF")
+    addText(m.screenGroup, "SERIE DESTACADA", 125, 105, 450, 30, "font:SmallSystemFont", "0xE50914FF")
+    addText(m.screenGroup, "STRANGER", 120, 145, 690, 72, "font:LargeSystemFont", "0xFFFFFFFF")
+    addText(m.screenGroup, "THINGS", 120, 208, 690, 72, "font:LargeSystemFont", "0xFFFFFFFF")
+    addText(m.screenGroup, "Un pueblo pequeño. Un misterio enorme. Una aventura extraordinaria.", 125, 295, 720, 55, "font:MediumSystemFont", "0xEEEEEEFF")
+    addRect(m.screenGroup, 125, 355, 150, 42, "0xFFFFFFFF", 1)
+    addText(m.screenGroup, "▶  REPRODUCIR", 135, 355, 140, 42, "font:SmallSystemFont", "0x111111FF")
+    addRect(m.screenGroup, 290, 355, 155, 42, "0x555555FF", 0.92)
+    addText(m.screenGroup, "MAS INFORMACION", 298, 355, 140, 42, "font:SmallSystemFont", "0xFFFFFFFF")
 
-    drawPlatformColumn()
+    addText(m.screenGroup, "TENDENCIAS AHORA", 122, 422, 520, 32, "font:MediumSystemFont", "0xFFFFFFFF")
+    drawPosterRow()
 
-    addRect(m.screenGroup, 275, 90, 960, 270, "0x111111FF", 1)
-    addRect(m.screenGroup, 275, 90, 960, 270, "0x000000FF", 0.30)
+    drawIconRail()
 
-    addText(m.screenGroup, "DESTACADO", 315, 135, 250, 35, "font:MediumSystemFont", "0xD6B56DFF")
-    addText(m.screenGroup, "DESCUBRE TU PROXIMA HISTORIA", 315, 190, 850, 65, "font:LargeSystemFont", "0xFFFFFFFF")
-    addText(m.screenGroup, "Peliculas y series organizadas en un solo lugar.", 318, 260, 850, 40, "font:MediumSystemFont", "0xCCCCCCFF")
-    addText(m.screenGroup, "TUS CATALOGOS, TU ENTRETENIMIENTO", 318, 315, 800, 35, "font:SmallSystemFont", "0xD6B56DFF")
-
-    addText(m.screenGroup, "PELICULAS POPULARES", 280, 375, 500, 38, "font:MediumSystemFont", "0xFFFFFFFF")
-    drawCards(280, 420, ["ACCION", "AVENTURA", "DRAMA", "COMEDIA", "CIENCIA FICCION"])
-
-    addText(m.screenGroup, "SERIES PARA DESCUBRIR", 280, 525, 500, 35, "font:MediumSystemFont", "0xFFFFFFFF")
-    drawCards(280, 570, ["NOVEDADES", "POPULARES", "RECOMENDADAS", "CLASICAS", "MAS VISTAS"])
-
-    if m.menuOpen
-        drawMenu()
-    else
-        addText(m.screenGroup, "ARRIBA / ABAJO: PLATAFORMAS     OK: ABRIR     IZQUIERDA: MENU", 610, 28, 620, 30, "font:SmallSystemFont", "0x777777FF")
-    end if
+    if m.menuOpen then drawMenu()
 end sub
 
-sub drawCards(startX, top, names)
-    colors = ["0x263747FF", "0x493B35FF", "0x343A4FFF", "0x3F493BFF", "0x493447FF"]
+sub addPoster(parent, uri, x, y, w, h)
+    poster = CreateObject("roSGNode", "Poster")
+    poster.uri = uri
+    poster.translation = [x, y]
+    poster.width = w
+    poster.height = h
+    poster.loadDisplayMode = "scaleToFill"
+    parent.appendChild(poster)
+end sub
 
-    for i = 0 to 4
-        x = startX + (i * 185)
-        addRect(m.screenGroup, x, top, 165, 85, colors[i], 1)
-        addText(m.screenGroup, names[i], x + 8, top + 22, 150, 40, "font:SmallSystemFont", "0xFFFFFFFF")
+sub drawPosterRow()
+    posterUrls = [
+        "https://image.tmdb.org/t/p/w342/x2LSRK2Cm7MZhjluni1msVJ3wDF.jpg",
+        "https://image.tmdb.org/t/p/w342/9PFonBhy4cQy7Jz20NpMygczOkv.jpg",
+        "https://image.tmdb.org/t/p/w342/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg",
+        "https://image.tmdb.org/t/p/w342/jSziioSwPVrOy9Yow3XhWIBDjq1.jpg"
+    ]
+    posterNames = ["STRANGER THINGS", "WEDNESDAY", "LA CASA DE PAPEL", "FIGHT CLUB"]
+
+    for i = 0 to 3
+        x = 125 + (i * 205)
+        addPoster(m.screenGroup, posterUrls[i], x, 460, 170, 225)
+        addText(m.screenGroup, posterNames[i], x, 687, 175, 25, "font:SmallSystemFont", "0xDDDDDDFF")
     end for
 end sub
 
-sub drawPlatformColumn()
-    addRect(m.screenGroup, 28, 100, 220, 585, "0x080808FF", 1)
-    addText(m.screenGroup, "+", 42, 108, 190, 48, "font:LargeSystemFont", "0xD6B56DFF")
-    addText(m.screenGroup, "PLATAFORMAS", 48, 155, 180, 30, "font:SmallSystemFont", "0x888888FF")
+sub drawIconRail()
+    addRect(m.screenGroup, 0, 0, 78, 720, "0x050505FF", 1)
+    addText(m.screenGroup, "R", 19, 25, 42, 42, "font:LargeSystemFont", "0xD6B56DFF")
+    addText(m.screenGroup, "⌕", 18, 100, 44, 45, "font:LargeSystemFont", "0xFFFFFFFF")
+    addText(m.screenGroup, "⌂", 18, 170, 44, 45, "font:LargeSystemFont", "0xFFFFFFFF")
+    addRect(m.screenGroup, 15, 218, 48, 3, "0xE50914FF", 1)
+    addText(m.screenGroup, "▦", 18, 250, 44, 45, "font:LargeSystemFont", "0xAAAAAAFF")
+    addText(m.screenGroup, "▣", 18, 325, 44, 45, "font:LargeSystemFont", "0xAAAAAAFF")
+    addText(m.screenGroup, "▤", 18, 400, 44, 45, "font:LargeSystemFont", "0xAAAAAAFF")
+    addText(m.screenGroup, "+", 18, 478, 44, 45, "font:LargeSystemFont", "0xD6B56DFF")
 
-    for i = 0 to m.platformNames.count() - 1
-        y = 198 + (i * 76)
+    ' Accesos compactos a plataformas bajo el boton +.
+    marks = ["N", "D+", "M", "P", "A"]
+    for i = 0 to 4
+        y = 535 + (i * 34)
         if i = m.platformIndex
-            addRect(m.screenGroup, 40, y, 195, 62, "0x292929FF", 1)
-            addRect(m.screenGroup, 40, y, 4, 62, "0xD6B56DFF", 1)
-            addText(m.screenGroup, m.platformNames[i], 55, y, 170, 62, "font:MediumSystemFont", "0xFFFFFFFF")
+            addRect(m.screenGroup, 13, y, 52, 30, "0x333333FF", 1)
+            addRect(m.screenGroup, 13, y, 3, 30, "0xD6B56DFF", 1)
+            addText(m.screenGroup, marks[i], 17, y, 44, 30, "font:SmallSystemFont", "0xFFFFFFFF")
         else
-            addText(m.screenGroup, m.platformNames[i], 55, y, 170, 62, "font:SmallSystemFont", "0xAAAAAAFF")
+            addText(m.screenGroup, marks[i], 17, y, 44, 30, "font:SmallSystemFont", "0x999999FF")
         end if
     end for
 end sub
@@ -207,12 +227,14 @@ sub showPlatformScreen(platformName as String)
     m.screen = "platform"
     m.currentPlatform = platformName
 
-    ' Pantalla unica de plataforma: sin paneles secundarios.
-    addRect(m.screenGroup, 0, 0, 1280, 8, "0xD6B56DFF", 1)
+    addRect(m.screenGroup, 0, 0, 1280, 720, "0x050505FF", 1)
     addText(m.screenGroup, "ROKUADDONS", 55, 28, 320, 42, "font:MediumSystemFont", "0xD6B56DFF")
-    addText(m.screenGroup, platformName, 55, 125, 1120, 82, "font:LargeSystemFont", "0xFFFFFFFF")
-    addText(m.screenGroup, "CATALOGO", 60, 218, 500, 38, "font:MediumSystemFont", "0xD6B56DFF")
-    addText(m.screenGroup, "Los titulos apareceran aqui cuando los addons habilitados proporcionen contenido para esta plataforma.", 60, 285, 1080, 90, "font:MediumSystemFont", "0xAAAAAAFF")
+    addText(m.screenGroup, platformName, 55, 105, 1000, 65, "font:LargeSystemFont", "0xFFFFFFFF")
+    addText(m.screenGroup, "CATALOGO", 60, 190, 500, 34, "font:MediumSystemFont", "0xD6B56DFF")
+    addPoster(m.screenGroup, "https://image.tmdb.org/t/p/w342/x2LSRK2Cm7MZhjluni1msVJ3wDF.jpg", 60, 250, 155, 225)
+    addPoster(m.screenGroup, "https://image.tmdb.org/t/p/w342/9PFonBhy4cQy7Jz20NpMygczOkv.jpg", 235, 250, 155, 225)
+    addPoster(m.screenGroup, "https://image.tmdb.org/t/p/w342/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg", 410, 250, 155, 225)
+    addText(m.screenGroup, "Muestras visuales: el catalogo real se conectara a los addons en la siguiente etapa.", 60, 520, 1050, 60, "font:SmallSystemFont", "0xAAAAAAFF")
     addText(m.screenGroup, "BACK: VOLVER A INICIO", 55, 655, 700, 35, "font:SmallSystemFont", "0x777777FF")
 end sub
 
