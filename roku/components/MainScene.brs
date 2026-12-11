@@ -174,12 +174,12 @@ sub drawGlobalRows()
         "https://image.tmdb.org/t/p/w342/reEMJA1uzscCbkpeRJeTT2bjqUp.jpg",
         "https://image.tmdb.org/t/p/w342/jSziioSwPVrOy9Yow3XhWIBDjq1.jpg"
     ]
-    for row = 0 to 1
-        y = 365 + (row * 158)
-        addText(m.screenGroup, names[row * 3] + "  ·  " + names[row * 3 + 1] + "  ·  " + names[row * 3 + 2], 115, y, 1000, 28, "font:MediumSystemFont", "0xD6B56DFF")
+    for row = 0 to 5
+        y = 333 + (row * 59)
+        addText(m.screenGroup, names[row], 112, y, 160, 48, "font:SmallSystemFont", "0xD6B56DFF")
         for i = 0 to 3
-            x = 120 + (i * 205)
-            addPoster(m.screenGroup, urls[(i + row) mod 4], x, y + 32, 150, 100)
+            x = 285 + (i * 220)
+            addPoster(m.screenGroup, urls[(i + row) mod 4], x, y, 170, 48)
         end for
     end for
 end sub
