@@ -468,7 +468,7 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         end if
     end if
 
-old platform key block    if m.screen = "settings"
+    if m.screen = "settings"
         if key = "up"
             m.settingsIndex = (m.settingsIndex + 4) mod 5
             showSettings()
