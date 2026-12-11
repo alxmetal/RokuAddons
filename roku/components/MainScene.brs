@@ -349,7 +349,8 @@ sub showSection(sectionName)
 
     addText(m.screenGroup, sectionName, 55, 40, 700, 60, "font:LargeSystemFont", "0xD6B56DFF")
     addText(m.screenGroup, "ESTA SECCION SE CONECTARA A LOS CATALOGOS Y SERVICIOS.", 58, 125, 1000, 45, "font:MediumSystemFont", "0xCCCCCCFF")
-    addText(m.screenGroup, "PULSA BACK PARA REGRESAR.", 58, 650, 700, 35, "font:SmallSystemFont", "0x777777FF")
+    addText(m.screenGroup, "USA ARRIBA / ABAJO PARA NAVEGAR LOS ICONOS. OK PARA ABRIR.", 58, 650, 900, 35, "font:SmallSystemFont", "0x777777FF")
+    drawIconRail()
 end sub
 
 sub showCurrentRailScreen()
@@ -441,7 +442,7 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         end if
     end if
 
-    if m.screen = "home" or m.screen = "platform"
+    if m.screen = "home" or m.screen = "platform" or m.screen = "section"
         if key = "up"
             m.railIndex = (m.railIndex + 12) mod 13
             if m.railIndex >= 7 then m.platformIndex = m.railIndex - 7
