@@ -38,7 +38,7 @@ function dims(b) {
     }
   }
   if(b.length>=30 && b.toString('ascii',0,4)==='RIFF' && b.toString('ascii',8,12)==='WEBP' && b.toString('ascii',12,16)==='VP8X') return {width:1+b.readUIntLE(24,3),height:1+b.readUIntLE(27,3),format:'webp'};
-  return {width:null,height:null,format:'unknown};
+  return {width:null,height:null,format:'unknown'};
 }
 async function measure(url) {
   if(!url) return {status:'missing'};
