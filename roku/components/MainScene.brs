@@ -371,7 +371,8 @@ sub showSettings()
         end if
     end for
 
-    addText(m.screenGroup, "USA ARRIBA Y ABAJO PARA NAVEGAR. OK PARA ENTRAR.", 55, 630, 850, 35, "font:SmallSystemFont", "0x777777FF")
+    addText(m.screenGroup, "USA ARRIBA Y ABAJO PARA NAVEGAR. OK PARA ENTRAR.", 105, 630, 850, 35, "font:SmallSystemFont", "0x777777FF")
+    drawIconRail()
 end sub
 
 sub showAddons()
@@ -412,7 +413,8 @@ sub showAddons()
         addText(m.screenGroup, "SE RECOMIENDA NO ELIMINARLO.", 55, 610, 850, 35, "font:SmallSystemFont", "0x999999FF")
     end if
 
-    addText(m.screenGroup, "OK: ACTIVAR / DESACTIVAR     BACK: VOLVER", 55, 665, 850, 30, "font:SmallSystemFont", "0x777777FF")
+    addText(m.screenGroup, "OK: ACTIVAR / DESACTIVAR     BACK: VOLVER", 105, 665, 850, 30, "font:SmallSystemFont", "0x777777FF")
+    drawIconRail()
 end sub
 
 sub showConnection()
@@ -426,6 +428,7 @@ sub showConnection()
 
     addText(m.screenGroup, "CONECTA TU CELULAR A ROKUADDONS", 0, 520, 1280, 40, "font:MediumSystemFont", "0xFFFFFFFF")
     addText(m.screenGroup, "El servidor local y el codigo QR se habilitaran en una siguiente etapa.", 100, 565, 1080, 45, "font:SmallSystemFont", "0x888888FF")
+    drawIconRail()
 end sub
 
 sub showSection(sectionName)
@@ -468,7 +471,11 @@ sub showCurrentRailScreen()
         m.settingsIndex = 0
         showSettings()
     else if m.railIndex = 7
-        showPlatformPicker()
+        if m.currentSection = "globalHome"
+            showHome()
+        else
+            showCatalogScreen(m.currentSection)
+        end if
     end if
 end sub
 
