@@ -523,6 +523,7 @@ end sub
 
 sub showDetails(index as Integer)
     if index < 0 or index >= m.posterUrls.Count() then return
+    m.detailOrigin = m.screen
     m.detailIndex = index
     clearScreen()
     m.screen = "details"
@@ -720,7 +721,7 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
     end if
     if m.screen = "details"
         if key = "back"
-            if m.searchQuery <> "" then showSearch() else if m.currentSection <> invalid then showCatalog(m.currentSection) else showHome()
+            if m.detailOrigin = "search" then showSearch() else if m.detailOrigin = "catalog" then showCatalog(m.currentSection) else showHome()
         else if key = "OK"
             m.streams = StremioResolveStreams(m.posterTypes[m.detailIndex], m.posterIds[m.detailIndex])
             m.streamIndex = 0
