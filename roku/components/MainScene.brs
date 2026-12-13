@@ -34,6 +34,7 @@ sub init()
     m.catalogsLoaded = false
     m.activeProfile = RokuLoadProfile()
     m.profileIndex = m.activeProfile
+    m.profileNames = [RokuLoadProfileName(0), RokuLoadProfileName(1), RokuLoadProfileName(2)]
     m.activePlatform = RokuLoadPlatform()
     m.platformIndex = m.activePlatform
     RokuLoadAddonPreferences(m.addons, m.addonEnabled)
@@ -111,9 +112,9 @@ sub showProfiles()
         if i = m.profileIndex then rect(m.group, x - 8, 270, 176, 176, "0xD8B66AFF", 1)
         rect(m.group, x, 278, 160, 160, colors[i], 1)
         txt(m.group, "P" + Str(i + 1), x, 310, 160, 80, "font:LargeSystemFont", "0xFFFFFFFF")
-        txt(m.group, "PERFIL " + Str(i + 1), x - 10, 455, 180, 35, "font:MediumSystemFont", "0xFFFFFFFF")
+        txt(m.group, m.profileNames[i], x - 10, 455, 180, 35, "font:MediumSystemFont", "0xFFFFFFFF")
     end for
-    txt(m.group, "IZQUIERDA / DERECHA PARA ELEGIR     OK PARA CONTINUAR", 0, 610, 1280, 32, "font:SmallSystemFont", "0x888888FF")
+    txt(m.group, "IZQUIERDA / DERECHA: ELEGIR     OK: ENTRAR     OPTIONS: CAMBIAR NOMBRE", 0, 610, 1280, 32, "font:SmallSystemFont", "0x888888FF")
 end sub
 
 function accentColor()
@@ -183,7 +184,9 @@ sub loadAddonCatalogs()
     for each item in seriesItems
         allItems.Push(item)
     end for
+    if allItems.Count() = 0 then allItems = RokuLoadCatalogCache()
     if allItems.Count() = 0 then return
+    if movieItems.Count() > 0 or seriesItems.Count() > 0 then RokuSaveCatalogCache(allItems)
     m.posterUrls = []
     m.posterTitles = []
     m.posterIds = []
@@ -359,6 +362,28 @@ sub onAddonDeepLink()
     end if
 end sub
 
+sub showProfileNameKeyboard()
+    dialog = CreateObject("roSGNode", "KeyboardDialog")
+    dialog.title = "NOMBRE DEL PERFIL"
+    dialog.text = m.profileNames[m.profileIndex]
+    dialog.buttons = ["GUARDAR", "CANCELAR"]
+    dialog.observeField("buttonSelected", "onProfileNameButton")
+    m.top.dialog = dialog
+end sub
+
+sub onProfileNameButton()
+    dialog = m.top.dialog
+    if dialog = invalid then return
+    selected = dialog.buttonSelected
+    value = dialog.text.Trim()
+    m.top.dialog = invalid
+    if selected = 0 and value <> ""
+        m.profileNames[m.profileIndex] = value
+        RokuSaveProfileName(m.profileIndex, value)
+    end if
+    showProfiles()
+end sub
+
 sub showAddonUrlKeyboard()
     dialog = CreateObject("roSGNode", "KeyboardDialog")
     dialog.title = "INSTALAR ADDON COMPATIBLE CON STREMIO"
@@ -495,6 +520,10 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         return true
     end if
     if m.screen = "profiles"
+        if key = "options"
+            showProfileNameKeyboard()
+            return true
+        end if
         if key = "left" then m.profileIndex = (m.profileIndex + 2) mod 3
         if key = "right" then m.profileIndex = (m.profileIndex + 1) mod 3
         if key = "OK"
