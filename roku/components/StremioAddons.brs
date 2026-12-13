@@ -82,6 +82,7 @@ function StremioInstallAddon(baseUrl as String) as Object
             current.name = entry.name
             current.version = entry.version
             current.baseUrl = entry.baseUrl
+            current.catalogs = entry.catalogs
             current.enabled = true
             StremioSaveInstalledAddons(addons)
             return { ok: true, addon: current, updated: true }
@@ -216,3 +217,12 @@ function StremioGetCatalogItems(mediaType as String) as Object
     end for
     return results
 end function
+
+sub StremioRemoveInstalledAddon(addonId as String)
+    addons = StremioLoadInstalledAddons()
+    remaining = []
+    for each addon in addons
+        if LCase(addon.id) <> LCase(addonId) then remaining.Push(addon)
+    end for
+    StremioSaveInstalledAddons(remaining)
+end sub
