@@ -9,6 +9,7 @@ sub init()
     m.contentIndex = 0
     m.focusArea = "rail"
     m.searchQuery = ""
+    m.searchInputFocused = true
     m.allItems = []
     m.visibleItems = []
     m.posterPlatforms = []
@@ -170,7 +171,6 @@ sub showHome()
     setVisibleItems("", -1, "")
     clearScreen()
     m.screen = "home"
-    m.focusArea = "rail"
     rect(m.group, 0, 0, 1280, 720, "0x050505FF", 1)
     addPoster(m.group, "https://image.tmdb.org/t/p/w1280/56v2KjBlU4XaOv9rVYEQypROD7P.jpg", 94, 0, 1186, 355)
     rect(m.group, 94, 0, 1186, 355, "0x000000FF", 0.60)
@@ -261,7 +261,6 @@ sub showCatalog(sectionName as String)
     setVisibleItems(mediaType, m.activePlatform, "")
     clearScreen()
     m.screen = "catalog"
-    m.focusArea = "rail"
     m.currentSection = sectionName
     rect(m.group, 0, 0, 1280, 720, "0x050505FF", 1)
     txt(m.group, m.platforms[m.activePlatform], 130, 34, 700, 54, "font:LargeSystemFont", accentColor())
@@ -592,6 +591,7 @@ sub onVideoStateChanged()
 end sub
 
 sub openRail()
+    m.focusArea = "rail"
     if m.railIndex = 0
         showSearch()
     else if m.railIndex = 1
@@ -718,25 +718,106 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         if key = "back" then showSettings()
         return true
     end if
-    if m.screen = "home" or m.screen = "catalog" or m.screen = "search"
+    if m.screen = "details"
+        if key = "back"
+            if m.searchQuery <> "" then showSearch() else if m.currentSection <> invalid then showCatalog(m.currentSection) else showHome()
+        else if key = "OK"
+            m.streams = StremioResolveStreams(m.posterTypes[m.detailIndex], m.posterIds[m.detailIndex])
+            m.streamIndex = 0
+            showStreams()
+        end if
+        return true
+    end if
+    if m.screen = "streams"
+        if m.streams.Count() > 0
+            if key = "up" then m.streamIndex = (m.streamIndex + m.streams.Count() - 1) mod m.streams.Count()
+            if key = "down" then m.streamIndex = (m.streamIndex + 1) mod m.streams.Count()
+            if key = "OK" then startPlayback(m.streamIndex)
+        end if
+        if key = "back" then showDetails(m.detailIndex) else if m.screen = "streams" then showStreams()
+        return true
+    end if
+    if m.screen = "player"
+        if key = "back"
+            if m.videoNode <> invalid then m.videoNode.control = "stop"
+            m.videoNode = invalid
+            showDetails(m.detailIndex)
+        end if
+        return true
+    end if
+    if m.screen = "search"
         if key = "up"
-            m.railIndex = (m.railIndex + 7) mod 8
-            if m.screen = "home" then showHome() else if m.screen = "catalog" then showCatalog(m.currentSection) else showSearch()
+            if not m.searchInputFocused
+                m.searchInputFocused = true
+                showSearch()
+            else
+                m.railIndex = (m.railIndex + 7) mod 8
+                openRail()
+            end if
             return true
         else if key = "down"
-            m.railIndex = (m.railIndex + 1) mod 8
-            if m.screen = "home" then showHome() else if m.screen = "catalog" then showCatalog(m.currentSection) else showSearch()
+            if m.searchInputFocused
+                m.searchInputFocused = false
+                showSearch()
+            else
+                m.railIndex = (m.railIndex + 1) mod 8
+                openRail()
+            end if
             return true
         else if key = "OK"
-            openRail()
+            if m.searchInputFocused
+                showSearchKeyboard()
+            else if m.posterUrls.Count() > 0
+                showDetails(m.contentIndex)
+            end if
             return true
         else if key = "left"
-            m.contentIndex = (m.contentIndex + 5) mod 6
-            if m.screen = "home" then showHome() else if m.screen = "catalog" then showCatalog(m.currentSection)
+            if m.searchInputFocused
+                showSearchKeyboard()
+            else if m.posterUrls.Count() > 0
+                m.contentIndex = (m.contentIndex + m.posterUrls.Count() - 1) mod m.posterUrls.Count()
+                showSearch()
+            end if
             return true
         else if key = "right"
-            m.contentIndex = (m.contentIndex + 1) mod 6
-            if m.screen = "home" then showHome() else if m.screen = "catalog" then showCatalog(m.currentSection)
+            if m.searchInputFocused
+                showSearchKeyboard()
+            else if m.posterUrls.Count() > 0
+                m.contentIndex = (m.contentIndex + 1) mod m.posterUrls.Count()
+                showSearch()
+            end if
+            return true
+        else if key = "back"
+            m.searchQuery = ""
+            showHome()
+            return true
+        end if
+    end if
+    if m.screen = "home" or m.screen = "catalog"
+        if key = "up" or key = "down"
+            if m.focusArea = "content"
+                m.focusArea = "rail"
+            else
+                if key = "up" then m.railIndex = (m.railIndex + 7) mod 8 else m.railIndex = (m.railIndex + 1) mod 8
+            end if
+            if m.screen = "home" then showHome() else showCatalog(m.currentSection)
+            return true
+        else if key = "left"
+            m.focusArea = "content"
+            if m.posterUrls.Count() > 0 then m.contentIndex = (m.contentIndex + m.posterUrls.Count() - 1) mod m.posterUrls.Count()
+            if m.screen = "home" then showHome() else showCatalog(m.currentSection)
+            return true
+        else if key = "right"
+            m.focusArea = "content"
+            if m.posterUrls.Count() > 0 then m.contentIndex = (m.contentIndex + 1) mod m.posterUrls.Count()
+            if m.screen = "home" then showHome() else showCatalog(m.currentSection)
+            return true
+        else if key = "OK"
+            if m.focusArea = "content" and m.posterUrls.Count() > 0
+                showDetails(m.contentIndex)
+            else
+                openRail()
+            end if
             return true
         else if key = "back"
             showHome()
