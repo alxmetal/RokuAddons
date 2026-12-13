@@ -285,6 +285,30 @@ sub showPlatforms()
     drawRail()
 end sub
 
+sub showInstalledAddons()
+    m.installedAddons = StremioLoadInstalledAddons()
+    clearScreen()
+    m.screen = "installedAddons"
+    rect(m.group, 0, 0, 1280, 720, "0x050505FF", 1)
+    txt(m.group, "ADDONS INSTALADOS", 132, 48, 850, 60, "font:LargeSystemFont", "0xD8B66AFF")
+    if m.installedAddons.Count() = 0
+        txt(m.group, "NO HAY ADDONS EXTERNOS INSTALADOS.", 132, 170, 900, 42, "font:MediumSystemFont", "0xFFFFFFFF")
+        txt(m.group, "USA INSTALAR ADDON POR URL PARA AGREGAR UNO.", 132, 225, 900, 32, "font:SmallSystemFont", "0x888888FF")
+    else
+        if m.installedIndex = invalid then m.installedIndex = 0
+        if m.installedIndex >= m.installedAddons.Count() then m.installedIndex = 0
+        for i = 0 to m.installedAddons.Count() - 1
+            y = 140 + i * 76
+            if i = m.installedIndex then rect(m.group, 132, y, 970, 62, "0x292929FF", 1)
+            state = "ACTIVO"
+            if m.installedAddons[i].enabled = false then state = "DESACTIVADO"
+            txt(m.group, m.installedAddons[i].name, 160, y, 600, 62, "font:MediumSystemFont", "0xFFFFFFFF")
+            txt(m.group, state, 790, y, 270, 62, "font:SmallSystemFont", "0xD8B66AFF")
+        end for
+        txt(m.group, "OK: ACTIVAR/DESACTIVAR     OPTIONS: DESINSTALAR", 132, 635, 1000, 30, "font:SmallSystemFont", "0x888888FF")
+    end if
+end sub
+
 sub showConnection()
     clearScreen()
     m.screen = "connection"
@@ -489,6 +513,22 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
             RokuSaveAddonPreferences(m.addons, m.addonEnabled)
         end if
         if key = "back" then showSettings() else showAddons()
+        return true
+    end if
+    if m.screen = "installedAddons"
+        if m.installedAddons.Count() > 0
+            if key = "up" then m.installedIndex = (m.installedIndex + m.installedAddons.Count() - 1) mod m.installedAddons.Count()
+            if key = "down" then m.installedIndex = (m.installedIndex + 1) mod m.installedAddons.Count()
+            if key = "OK"
+                m.installedAddons[m.installedIndex].enabled = not m.installedAddons[m.installedIndex].enabled
+                StremioSaveInstalledAddons(m.installedAddons)
+            end if
+            if key = "options"
+                StremioRemoveInstalledAddon(m.installedAddons[m.installedIndex].id)
+                m.installedIndex = 0
+            end if
+        end if
+        if key = "back" then showSettings() else showInstalledAddons()
         return true
     end if
     if m.screen = "installError"
