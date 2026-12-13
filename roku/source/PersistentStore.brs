@@ -112,6 +112,9 @@ end sub
 function RokuLoadCatalogCache() as Object
     raw = RokuReadSetting("catalogCacheJson", "")
     if raw = "" then return []
+    savedAt = Val(RokuReadSetting("catalogCacheSavedAt", "0"))
+    now = CreateObject("roDateTime").AsSeconds()
+    if savedAt <= 0 or now - savedAt > 259200 then return []
     parsed = ParseJson(raw)
     if parsed = invalid then return []
     return parsed
@@ -120,5 +123,6 @@ end function
 sub RokuSaveCatalogCache(items as Object)
     section = CreateObject("roRegistrySection", "RokuAddons")
     section.Write("catalogCacheJson", FormatJson(items))
+    section.Write("catalogCacheSavedAt", CreateObject("roDateTime").AsSeconds().ToStr())
     section.Flush()
 end sub
