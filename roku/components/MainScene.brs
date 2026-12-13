@@ -13,7 +13,7 @@ sub init()
     m.addonIndex = 0
     m.platforms = ["NETFLIX", "DISNEY+", "MAX", "PRIME VIDEO", "PARAMOUNT+", "APPLE TV+", "HULU", "CRUNCHYROLL", "STARZ", "VIX"]
     m.nav = ["BUSCAR", "INICIO", "PELICULAS", "SERIES", "TV EN VIVO", "COLECCION", "AJUSTES", "PLATAFORMAS"]
-    m.settings = ["ADDONS", "INSTALAR ADDON POR URL", "ADDONS INSTALADOS", "CONEXION CON CELULAR", "PERFILES", "ACERCA DE ROKUADDONS"]
+    m.settings = ["ADDONS PREDETERMINADOS", "INSTALAR ADDON POR URL", "ADDONS INSTALADOS", "CONEXION CON CELULAR", "PERFILES", "ACERCA DE ROKUADDONS"]
     m.addons = ["TMDB", "CINEMETA", "STREAMING CATALOGS"]
     m.addonEnabled = [true, true, true]
     m.posterUrls = [
@@ -242,7 +242,7 @@ sub showSettings()
     txt(m.group, "AJUSTES", 132, 52, 700, 60, "font:LargeSystemFont", "0xD8B66AFF")
     txt(m.group, "PERSONALIZA TU EXPERIENCIA", 134, 115, 700, 30, "font:SmallSystemFont", "0x888888FF")
     for i = 0 to m.settings.count() - 1
-        y = 190 + i * 94
+        y = 158 + i * 78
         if i = m.settingsIndex then rect(m.group, 132, y, 760, 68, "0x292929FF", 1)
         txt(m.group, m.settings[i], 165, y, 700, 68, "font:MediumSystemFont", "0xFFFFFFFF")
     end for
@@ -290,6 +290,16 @@ sub showPlatforms()
         txt(m.group, m.platforms[i], x + 18, y + 4, 225, 68, "font:MediumSystemFont", "0xFFFFFFFF")
     end for
     drawRail()
+end sub
+
+sub showAbout()
+    clearScreen()
+    m.screen = "about"
+    rect(m.group, 0, 0, 1280, 720, "0x050505FF", 1)
+    txt(m.group, "ROKUADDONS", 132, 70, 800, 60, "font:LargeSystemFont", "0xD8B66AFF")
+    txt(m.group, "VERSIÓN 1.0 · COMPATIBILIDAD STREMIO EN DESARROLLO", 134, 155, 1000, 34, "font:MediumSystemFont", "0xFFFFFFFF")
+    txt(m.group, "Esta compilación es una versión de desarrollo. Algunas funciones todavía no están terminadas ni verificadas en un dispositivo Roku.", 134, 220, 950, 72, "font:SmallSystemFont", "0xAAAAAAFF")
+    txt(m.group, "ATRÁS PARA VOLVER A AJUSTES", 134, 620, 800, 30, "font:SmallSystemFont", "0x888888FF")
 end sub
 
 sub showInstalledAddons()
@@ -406,7 +416,8 @@ sub onAddonKeyboardButton()
         result = StremioInstallAddon(entered)
         if result.ok
             m.installedAddons = StremioLoadInstalledAddons()
-            showAddons()
+            m.installedIndex = 0
+            showInstalledAddons()
         else
             m.installError = result.error
             showAddonInstallError()
@@ -555,18 +566,23 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         return true
     end if
     if m.screen = "settings"
-        if key = "up" then m.settingsIndex = (m.settingsIndex + 3) mod 4
-        if key = "down" then m.settingsIndex = (m.settingsIndex + 1) mod 4
+        if key = "up" then m.settingsIndex = (m.settingsIndex + 5) mod 6
+        if key = "down" then m.settingsIndex = (m.settingsIndex + 1) mod 6
         if key = "OK"
             if m.settingsIndex = 0
                 m.addonIndex = 0
                 showAddons()
             else if m.settingsIndex = 1
-                showConnection()
+                showAddonUrlKeyboard()
             else if m.settingsIndex = 2
+                m.installedIndex = 0
+                showInstalledAddons()
+            else if m.settingsIndex = 3
+                showConnection()
+            else if m.settingsIndex = 4
                 showProfiles()
             else
-                showSettings()
+                showAbout()
             end if
         else if key = "back"
             showHome()
@@ -602,6 +618,10 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         return true
     end if
     if m.screen = "installError"
+        if key = "OK" or key = "back" then showSettings()
+        return true
+    end if
+    if m.screen = "about"
         if key = "OK" or key = "back" then showSettings()
         return true
     end if
