@@ -100,3 +100,25 @@ sub RokuRemoveInstalledAddon(addonId as String)
     end for
     RokuSaveInstalledAddons(remaining)
 end sub
+
+function RokuLoadProfileName(profileIndex as Integer) as String
+    return RokuReadSetting("profileName_" + Str(profileIndex).Trim(), "PERFIL " + Str(profileIndex + 1).Trim())
+end function
+
+sub RokuSaveProfileName(profileIndex as Integer, profileName as String)
+    RokuWriteSetting("profileName_" + Str(profileIndex).Trim(), profileName)
+end sub
+
+function RokuLoadCatalogCache() as Object
+    raw = RokuReadSetting("catalogCacheJson", "")
+    if raw = "" then return []
+    parsed = ParseJson(raw)
+    if parsed = invalid then return []
+    return parsed
+end function
+
+sub RokuSaveCatalogCache(items as Object)
+    section = CreateObject("roRegistrySection", "RokuAddons")
+    section.Write("catalogCacheJson", FormatJson(items))
+    section.Flush()
+end sub
