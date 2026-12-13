@@ -372,7 +372,8 @@ sub onVideoStateChanged()
         m.playbackError = "ERROR AL REPRODUCIR LA FUENTE"
     end if
 end sub
-\nsub openRail()
+
+sub openRail()
     if m.railIndex = 0
         showSearch()
     else if m.railIndex = 1
