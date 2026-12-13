@@ -25,10 +25,12 @@ sub init()
         "https://image.tmdb.org/t/p/w500/7WUHnWGx5OO145IRxPDUkQSh4C7.jpg"
     ]
     m.posterTitles = ["STRANGER THINGS", "WEDNESDAY", "LA CASA DE PAPEL", "FIGHT CLUB", "ONE PIECE", "GAME OF THRONES"]
-    m.profileRegistry = CreateObject("roRegistrySection", "RokuAddons")
-    saved = m.profileRegistry.Read("activeProfile")
-    if saved = "0" or saved = "1" or saved = "2" then m.activeProfile = Val(saved)
+    m.activeProfile = RokuLoadProfile()
     m.profileIndex = m.activeProfile
+    m.activePlatform = RokuLoadPlatform()
+    m.platformIndex = m.activePlatform
+    RokuLoadAddonPreferences(m.addons, m.addonEnabled)
+    RokuLoadPosterReferences(m.posterUrls)
     m.top.setFocus(true)
     showSplash()
 end sub
@@ -285,8 +287,7 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         if key = "right" then m.profileIndex = (m.profileIndex + 1) mod 3
         if key = "OK"
             m.activeProfile = m.profileIndex
-            m.profileRegistry.Write("activeProfile", Str(m.activeProfile).Trim())
-            m.profileRegistry.Flush()
+            RokuSaveProfile(m.activeProfile)
             showHome()
         else
             showProfiles()
@@ -300,6 +301,7 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         if key = "down" then m.platformIndex = (m.platformIndex + 3) mod 10
         if key = "OK"
             m.activePlatform = m.platformIndex
+            RokuSavePlatform(m.activePlatform)
             showHome()
         else if key = "back"
             showHome()
@@ -332,7 +334,10 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
     if m.screen = "addons"
         if key = "up" then m.addonIndex = (m.addonIndex + 2) mod 3
         if key = "down" then m.addonIndex = (m.addonIndex + 1) mod 3
-        if key = "OK" then m.addonEnabled[m.addonIndex] = not m.addonEnabled[m.addonIndex]
+        if key = "OK"
+            m.addonEnabled[m.addonIndex] = not m.addonEnabled[m.addonIndex]
+            RokuSaveAddonPreferences(m.addons, m.addonEnabled)
+        end if
         if key = "back" then showSettings() else showAddons()
         return true
     end if
