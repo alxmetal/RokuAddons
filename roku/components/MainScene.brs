@@ -175,6 +175,9 @@ end sub
 
 sub loadAddonCatalogs()
     m.catalogsLoaded = true
+    if StremioLoadInstalledAddons().Count() = 0
+        StremioInstallAddon("https://v3-cinemeta.strem.io")
+    end if
     movieItems = StremioGetCatalogItems("movie")
     seriesItems = StremioGetCatalogItems("series")
     allItems = []
