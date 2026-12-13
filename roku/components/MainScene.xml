@@ -2,6 +2,7 @@
 <component name="MainScene" extends="Scene">
     <script type="text/brightscript" uri="MainScene.brs" />
     <script type="text/brightscript" uri="pkg:/source/PersistentStore.brs" />
+    <script type="text/brightscript" uri="pkg:/source/StremioAddons.brs" />
     <children>
         <Rectangle
             id="background"
