@@ -4,7 +4,7 @@
 
 function RokuReadSetting(key as String, fallback as String) as String
     section = CreateObject("roRegistrySection", "RokuAddons")
-    if section.Exists(key)
+    if section.Exists(key) then
         return section.Read(key)
     end if
     return fallback
@@ -18,7 +18,7 @@ end sub
 
 function RokuLoadProfile() as Integer
     value = RokuReadSetting("activeProfile", "0")
-    if value = "1" or value = "2"
+    if value = "1" or value = "2" then
         return Val(value)
     end if
     return 0
@@ -53,7 +53,7 @@ sub RokuSaveAddonPreferences(addons as Object, enabled as Object)
     section.Write("addonCount", Str(addons.Count()).Trim())
     for i = 0 to addons.Count() - 1
         section.Write("addonName_" + Str(i).Trim(), addons[i])
-        if enabled[i]
+        if enabled[i] then
             section.Write("addonEnabled_" + Str(i).Trim(), "1")
         else
             section.Write("addonEnabled_" + Str(i).Trim(), "0")
