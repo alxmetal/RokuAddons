@@ -39,6 +39,7 @@ sub init()
     RokuLoadAddonPreferences(m.addons, m.addonEnabled)
     m.installedAddons = StremioLoadInstalledAddons()
     RokuLoadPosterReferences(m.posterUrls)
+    m.top.observeField("addonInstallUrl", "onAddonDeepLink")
     m.top.setFocus(true)
     showSplash()
 end sub
@@ -313,13 +314,50 @@ sub showConnection()
     clearScreen()
     m.screen = "connection"
     rect(m.group, 0, 0, 1280, 720, "0x050505FF", 1)
-    txt(m.group, "CONEXIÓN CON CELULAR", 132, 52, 800, 60, "font:LargeSystemFont", "0xD8B66AFF")
-    rect(m.group, 460, 170, 260, 260, "0x171717FF", 1)
-    txt(m.group, "QR", 460, 240, 260, 90, "font:LargeSystemFont", "0x777777FF")
-    txt(m.group, "EMPAREJAMIENTO PENDIENTE", 0, 485, 1280, 36, "font:MediumSystemFont", "0xFFFFFFFF")
+    txt(m.group, "INSTALAR ADDONS DESDE EL TELÉFONO", 132, 42, 1000, 60, "font:LargeSystemFont", "0xD8B66AFF")
+    ip = RokuLocalIp()
+    if ip <> ""
+        page = "https://raw.githack.com/alxmetal/RokuAddons/ui-redesign-2026/docs/pair.html?ip=" + ip
+        qr = "https://quickchart.io/qr?size=320&text=" + CreateObject("roUrlTransfer").Escape(page)
+        addPoster(m.group, qr, 160, 160, 300, 300)
+        txt(m.group, "1. ESCANEA EL QR CON TU TELÉFONO.", 510, 180, 650, 36, "font:MediumSystemFont", "0xFFFFFFFF")
+        txt(m.group, "2. PEGA LA URL DEL MANIFIESTO HTTPS.", 510, 245, 650, 36, "font:MediumSystemFont", "0xFFFFFFFF")
+        txt(m.group, "3. PULSA ENVIAR A ROKUADDONS.", 510, 310, 650, 36, "font:MediumSystemFont", "0xFFFFFFFF")
+        txt(m.group, "ROKU EN RED LOCAL: " + ip, 510, 390, 650, 32, "font:SmallSystemFont", "0xD8B66AFF")
+    else
+        txt(m.group, "NO SE PUDO DETECTAR LA DIRECCIÓN IP DEL ROKU.", 160, 200, 900, 42, "font:MediumSystemFont", "0xFFFFFFFF")
+    end if
+    txt(m.group, "EL TELÉFONO Y EL ROKU DEBEN ESTAR EN LA MISMA RED WI-FI.", 132, 570, 1000, 32, "font:SmallSystemFont", "0x888888FF")
     drawRail()
 end sub
 
+
+function RokuLocalIp() as String
+    device = CreateObject("roDeviceInfo")
+    addresses = device.GetIPAddrs()
+    if addresses <> invalid
+        for each key in addresses
+            value = addresses[key]
+            if value <> invalid and value <> "" and Left(value, 4) <> "127."
+                return value
+            end if
+        end for
+    end if
+    return ""
+end function
+
+sub onAddonDeepLink()
+    url = m.top.addonInstallUrl
+    if url = invalid or url = "" then return
+    result = StremioInstallAddon(url)
+    if result.ok
+        m.installedAddons = StremioLoadInstalledAddons()
+        showInstalledAddons()
+    else
+        m.installError = result.error
+        showAddonInstallError()
+    end if
+end sub
 
 sub showAddonUrlKeyboard()
     dialog = CreateObject("roSGNode", "KeyboardDialog")
