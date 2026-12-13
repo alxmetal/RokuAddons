@@ -13,7 +13,7 @@ sub init()
     m.addonIndex = 0
     m.platforms = ["NETFLIX", "DISNEY+", "MAX", "PRIME VIDEO", "PARAMOUNT+", "APPLE TV+", "HULU", "CRUNCHYROLL", "STARZ", "VIX"]
     m.nav = ["BUSCAR", "INICIO", "PELICULAS", "SERIES", "TV EN VIVO", "COLECCION", "AJUSTES", "PLATAFORMAS"]
-    m.settings = ["ADDONS", "CONEXION CON CELULAR", "PERFILES", "ACERCA DE ROKUADDONS"]
+    m.settings = ["ADDONS", "INSTALAR ADDON POR URL", "ADDONS INSTALADOS", "CONEXION CON CELULAR", "PERFILES", "ACERCA DE ROKUADDONS"]
     m.addons = ["TMDB", "CINEMETA", "STREAMING CATALOGS"]
     m.addonEnabled = [true, true, true]
     m.posterUrls = [
@@ -25,6 +25,12 @@ sub init()
         "https://image.tmdb.org/t/p/w500/7WUHnWGx5OO145IRxPDUkQSh4C7.jpg"
     ]
     m.posterTitles = ["STRANGER THINGS", "WEDNESDAY", "LA CASA DE PAPEL", "FIGHT CLUB", "ONE PIECE", "GAME OF THRONES"]
+    m.posterIds = ["tt4574334", "tt13443470", "tt6468322", "tt0137523", "tt0388629", "tt0944947"]
+    m.posterTypes = ["series", "series", "series", "movie", "series", "series"]
+    m.detailIndex = 0
+    m.streamIndex = 0
+    m.streams = []
+    m.videoNode = invalid
     m.activeProfile = RokuLoadProfile()
     m.profileIndex = m.activeProfile
     m.activePlatform = RokuLoadPlatform()
@@ -262,7 +268,111 @@ sub showConnection()
     drawRail()
 end sub
 
-sub openRail()
+
+sub showAddonUrlKeyboard()
+    dialog = CreateObject("roSGNode", "KeyboardDialog")
+    dialog.title = "INSTALAR ADDON COMPATIBLE CON STREMIO"
+    dialog.text = "https://"
+    dialog.buttons = ["INSTALAR", "CANCELAR"]
+    dialog.observeField("buttonSelected", "onAddonKeyboardButton")
+    m.top.dialog = dialog
+end sub
+
+sub onAddonKeyboardButton()
+    dialog = m.top.dialog
+    if dialog = invalid then return
+    selected = dialog.buttonSelected
+    entered = dialog.text
+    m.top.dialog = invalid
+    if selected = 0
+        result = StremioInstallAddon(entered)
+        if result.ok
+            m.installedAddons = StremioLoadInstalledAddons()
+            showAddons()
+        else
+            m.installError = result.error
+            showAddonInstallError()
+        end if
+    else
+        showSettings()
+    end if
+end sub
+
+sub showAddonInstallError()
+    clearScreen()
+    m.screen = "installError"
+    rect(m.group, 0, 0, 1280, 720, "0x050505FF", 1)
+    txt(m.group, "NO SE PUDO INSTALAR EL ADDON", 132, 100, 950, 60, "font:LargeSystemFont", "0xD8B66AFF")
+    txt(m.group, m.installError, 132, 190, 900, 42, "font:MediumSystemFont", "0xFFFFFFFF")
+    txt(m.group, "VERIFICA LA DIRECCIÓN HTTPS Y EL MANIFIESTO DEL ADDON.", 132, 255, 950, 34, "font:SmallSystemFont", "0x888888FF")
+    txt(m.group, "OK O ATRÁS PARA VOLVER", 132, 600, 800, 30, "font:SmallSystemFont", "0x888888FF")
+end sub
+
+sub showDetails(index as Integer)
+    m.detailIndex = index
+    clearScreen()
+    m.screen = "details"
+    rect(m.group, 0, 0, 1280, 720, "0x050505FF", 1)
+    addPoster(m.group, m.posterUrls[index], 130, 72, 300, 450)
+    txt(m.group, m.posterTitles[index], 475, 100, 700, 70, "font:LargeSystemFont", "0xFFFFFFFF")
+    txt(m.group, "PLATAFORMA: " + m.platforms[m.activePlatform], 480, 190, 650, 36, "font:MediumSystemFont", accentColor())
+    txt(m.group, "ID DE CATÁLOGO: " + m.posterIds[index], 480, 245, 650, 30, "font:SmallSystemFont", "0xAAAAAAFF")
+    txt(m.group, "OK  ·  BUSCAR FUENTES DE REPRODUCCIÓN", 480, 365, 700, 42, "font:MediumSystemFont", "0xD8B66AFF")
+    txt(m.group, "ATRÁS  ·  REGRESAR AL CATÁLOGO", 480, 420, 700, 32, "font:SmallSystemFont", "0x888888FF")
+end sub
+
+sub showStreams()
+    clearScreen()
+    m.screen = "streams"
+    rect(m.group, 0, 0, 1280, 720, "0x050505FF", 1)
+    txt(m.group, "FUENTES DISPONIBLES", 132, 55, 900, 58, "font:LargeSystemFont", "0xD8B66AFF")
+    if m.streams.Count() = 0
+        txt(m.group, "NINGÚN ADDON DEVOLVIÓ FUENTES PARA ESTE TÍTULO.", 132, 180, 1000, 42, "font:MediumSystemFont", "0xFFFFFFFF")
+        txt(m.group, "INSTALA ADDONS COMPATIBLES Y VUELVE A INTENTARLO.", 132, 240, 1000, 32, "font:SmallSystemFont", "0x888888FF")
+    else
+        for i = 0 to m.streams.Count() - 1
+            y = 145 + i * 72
+            if i = m.streamIndex then rect(m.group, 132, y, 930, 58, "0x292929FF", 1)
+            label = m.streams[i].name
+            if m.streams[i].addonName <> invalid then label = label + "  ·  " + m.streams[i].addonName
+            txt(m.group, label, 160, y, 880, 58, "font:MediumSystemFont", "0xFFFFFFFF")
+        end for
+        txt(m.group, "OK PARA REPRODUCIR LA FUENTE SELECCIONADA", 132, 620, 900, 30, "font:SmallSystemFont", "0xD8B66AFF")
+    end if
+end sub
+
+sub startPlayback(index as Integer)
+    stream = m.streams[index]
+    if stream.url = invalid then return
+    clearScreen()
+    m.screen = "player"
+    rect(m.group, 0, 0, 1280, 720, "0x000000FF", 1)
+    video = CreateObject("roSGNode", "Video")
+    content = CreateObject("roSGNode", "ContentNode")
+    content.url = stream.url
+    content.title = m.posterTitles[m.detailIndex]
+    content.streamFormat = "hls"
+    if stream.behaviorHints <> invalid and stream.behaviorHints.bingeGroup <> invalid
+        content.streamFormat = "hls"
+    end if
+    video.content = content
+    video.width = 1280
+    video.height = 720
+    video.translation = [0, 0]
+    video.observeField("state", "onVideoStateChanged")
+    m.group.appendChild(video)
+    m.videoNode = video
+    video.control = "play"
+end sub
+
+sub onVideoStateChanged()
+    if m.videoNode = invalid then return
+    state = m.videoNode.state
+    if state = "error"
+        m.playbackError = "ERROR AL REPRODUCIR LA FUENTE"
+    end if
+end sub
+\nsub openRail()
     if m.railIndex = 0
         showSearch()
     else if m.railIndex = 1
