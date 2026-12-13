@@ -30,6 +30,7 @@ sub init()
     m.activePlatform = RokuLoadPlatform()
     m.platformIndex = m.activePlatform
     RokuLoadAddonPreferences(m.addons, m.addonEnabled)
+    m.installedAddons = StremioLoadInstalledAddons()
     RokuLoadPosterReferences(m.posterUrls)
     m.top.setFocus(true)
     showSplash()
@@ -219,7 +220,17 @@ sub showAddons()
         if m.addonEnabled[i] then state = "ACTIVADO" else state = "DESACTIVADO"
         txt(m.group, state, 700, y + 22, 220, 38, "font:SmallSystemFont", "0xD8B66AFF")
     end for
-    txt(m.group, "TMDB SE RECOMIENDA PARA PORTADAS Y METADATOS.", 132, 565, 800, 32, "font:SmallSystemFont", "0xD8B66AFF")
+    txt(m.group, "TMDB SE RECOMIENDA PARA PORTADAS Y METADATOS.", 132, 540, 800, 28, "font:SmallSystemFont", "0xD8B66AFF")
+    txt(m.group, "ADDONS COMPATIBLES CON STREMIO INSTALADOS: " + Str(m.installedAddons.Count()).Trim(), 132, 580, 900, 28, "font:SmallSystemFont", "0xFFFFFFFF")
+    if m.installedAddons.Count() = 0
+        txt(m.group, "AÚN NO HAY ADDONS EXTERNOS INSTALADOS.", 132, 615, 800, 24, "font:SmallSystemFont", "0x888888FF")
+    else
+        shown = m.installedAddons.Count()
+        if shown > 2 then shown = 2
+        for i = 0 to shown - 1
+            txt(m.group, m.installedAddons[i].name, 132 + i * 430, 615, 400, 24, "font:SmallSystemFont", "0xD8B66AFF")
+        end for
+    end if
     drawRail()
 end sub
 
