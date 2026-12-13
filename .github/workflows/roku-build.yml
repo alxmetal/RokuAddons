@@ -1,5 +1,8 @@
 name: Roku app build
 
+permissions:
+  contents: write
+
 on:
   push:
     branches:
@@ -28,10 +31,19 @@ jobs:
           mkdir -p out
           (cd roku && zip -qr ../out/RokuAddons.zip .)
           unzip -t out/RokuAddons.zip
-      - name: Upload installable package
+      - name: Upload package as direct Roku install download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: roku-test-${{ github.run_number }}
+          name: RokuAddons 1.0 - Prueba ${{ github.run_number }}
+          body: Paquete ZIP para instalación de desarrollo en dispositivos Roku. Contiene manifest en la raíz.
+          files: out/RokuAddons.zip
+          prerelease: true
+          fail_on_unmatched_files: true
+      - name: Upload backup build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RokuAddons-1.0
+          name: RokuAddons-build-${{ github.run_number }}
           path: out/RokuAddons.zip
           if-no-files-found: error
           retention-days: 14
