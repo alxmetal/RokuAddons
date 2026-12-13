@@ -363,16 +363,24 @@ sub showPlatforms()
     clearScreen()
     m.screen = "platforms"
     rect(m.group, 0, 0, 1280, 720, "0x050505FF", 1)
-    txt(m.group, "PLATAFORMAS", 132, 42, 800, 60, "font:LargeSystemFont", "0xD8B66AFF")
-    txt(m.group, "ELIGE UNA PLATAFORMA PARA CAMBIAR SU UNIVERSO VISUAL", 134, 105, 950, 30, "font:SmallSystemFont", "0x888888FF")
-    for i = 0 to m.platforms.count() - 1
-        col = i mod 3
-        row = Int(i / 3)
-        x = 132 + col * 300
-        y = 175 + row * 112
-        if i = m.platformIndex then rect(m.group, x, y, 260, 76, accentColor(), 1) else rect(m.group, x, y, 260, 76, "0x202020FF", 1)
-        txt(m.group, m.platforms[i], x + 18, y + 4, 225, 68, "font:MediumSystemFont", "0xFFFFFFFF")
+    txt(m.group, "PLATAFORMAS", 132, 38, 800, 60, "font:LargeSystemFont", "0xD8B66AFF")
+    txt(m.group, "CARRUSEL VERTICAL · ELIGE EL UNIVERSO DE CONTENIDO", 134, 100, 950, 30, "font:SmallSystemFont", "0x888888FF")
+    start = m.platformIndex - 2
+    if start < 0 then start = 0
+    if start > 5 then start = 5
+    for row = 0 to 4
+        i = start + row
+        y = 160 + row * 94
+        if i = m.platformIndex
+            rect(m.group, 132, y, 900, 78, accentColor(), 1)
+            txt(m.group, "●", 158, y + 8, 48, 58, "font:LargeSystemFont", "0xFFFFFFFF")
+        else
+            rect(m.group, 132, y, 900, 78, "0x151515FF", 1)
+            txt(m.group, "○", 158, y + 8, 48, 58, "font:LargeSystemFont", "0x777777FF")
+        end if
+        txt(m.group, m.platforms[i], 225, y + 6, 700, 62, "font:MediumSystemFont", "0xFFFFFFFF")
     end for
+    txt(m.group, "ARRIBA / ABAJO: RECORRER · OK: SELECCIONAR · ATRÁS: VOLVER", 132, 650, 950, 30, "font:SmallSystemFont", "0x888888FF")
     drawRail()
 end sub
 
