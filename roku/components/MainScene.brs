@@ -7,6 +7,11 @@ sub init()
     m.profileIndex = 0
     m.railIndex = 1
     m.contentIndex = 0
+    m.focusArea = "rail"
+    m.searchQuery = ""
+    m.allItems = []
+    m.visibleItems = []
+    m.posterPlatforms = []
     m.activePlatform = 0
     m.platformIndex = 0
     m.settingsIndex = 0
@@ -147,29 +152,34 @@ sub drawRail()
     end for
 end sub
 
-sub drawPosterRow(titleText, y, selected)
+sub drawPosterRow(titleText as String, y as Integer, selected as Integer, offset as Integer)
     txt(m.group, titleText, 125, y - 38, 850, 30, "font:MediumSystemFont", "0xF0F0F0FF")
     for i = 0 to 5
-        x = 126 + i * 178
-        if i = selected then rect(m.group, x - 5, y - 5, 150, 204, accentColor(), 1)
-        addPoster(m.group, m.posterUrls[i], x, y, 140, 194)
-        txt(m.group, m.posterTitles[i], x, y + 196, 150, 24, "font:SmallSystemFont", "0xCCCCCCFF")
+        itemIndex = offset + i
+        if itemIndex < m.posterUrls.Count()
+            x = 126 + i * 178
+            if i = selected then rect(m.group, x - 5, y - 5, 150, 204, accentColor(), 1)
+            addPoster(m.group, m.posterUrls[itemIndex], x, y, 140, 194)
+            txt(m.group, m.posterTitles[itemIndex], x, y + 196, 150, 24, "font:SmallSystemFont", "0xCCCCCCFF")
+        end if
     end for
 end sub
 
 sub showHome()
     if not m.catalogsLoaded then loadAddonCatalogs()
+    setVisibleItems("", -1, "")
     clearScreen()
     m.screen = "home"
+    m.focusArea = "rail"
     rect(m.group, 0, 0, 1280, 720, "0x050505FF", 1)
     addPoster(m.group, "https://image.tmdb.org/t/p/w1280/56v2KjBlU4XaOv9rVYEQypROD7P.jpg", 94, 0, 1186, 355)
     rect(m.group, 94, 0, 1186, 355, "0x000000FF", 0.60)
     rect(m.group, 94, 300, 1186, 55, "0x050505FF", 0.90)
     txt(m.group, "ROKUADDONS  /  INICIO", 132, 28, 700, 34, "font:SmallSystemFont", "0xD8B66AFF")
     txt(m.group, "DESCUBRE QUÉ VER", 132, 105, 800, 62, "font:LargeSystemFont", "0xFFFFFFFF")
-    txt(m.group, "Películas y series reunidas en todas tus plataformas.", 134, 174, 800, 36, "font:MediumSystemFont", "0xE0E0E0FF")
+    txt(m.group, "Películas y series reunidas en tus catálogos instalados.", 134, 174, 800, 36, "font:MediumSystemFont", "0xE0E0E0FF")
     txt(m.group, m.platforms[m.activePlatform] + "  ·  EXPLORA SU CATÁLOGO", 134, 245, 700, 30, "font:SmallSystemFont", accentColor())
-    drawPosterRow("TENDENCIAS EN TUS PLATAFORMAS", 405, m.contentIndex)
+    drawPosterRow("TENDENCIAS EN TUS PLATAFORMAS", 405, m.contentIndex, 0)
     drawRail()
 end sub
 
@@ -182,57 +192,132 @@ sub loadAddonCatalogs()
     seriesItems = StremioGetCatalogItems("series")
     allItems = []
     for each item in movieItems
+        item.platformIndex = RokuInferPlatform(item)
         allItems.Push(item)
     end for
     for each item in seriesItems
+        item.platformIndex = RokuInferPlatform(item)
         allItems.Push(item)
     end for
     if allItems.Count() = 0 then allItems = RokuLoadCatalogCache()
     if allItems.Count() = 0 then return
     if movieItems.Count() > 0 or seriesItems.Count() > 0 then RokuSaveCatalogCache(allItems)
+    m.allItems = allItems
+    if m.contentIndex >= 6 then m.contentIndex = 0
+end sub
+
+function RokuInferPlatform(item as Object) as Integer
+    source = ""
+    if item.catalogName <> invalid then source = source + " " + LCase(item.catalogName.ToStr())
+    if item.catalogId <> invalid then source = source + " " + LCase(item.catalogId.ToStr())
+    if item.addonName <> invalid then source = source + " " + LCase(item.addonName.ToStr())
+    if Instr(1, source, "netflix") > 0 then return 0
+    if Instr(1, source, "disney") > 0 then return 1
+    if Instr(1, source, "max") > 0 or Instr(1, source, "hbo") > 0 then return 2
+    if Instr(1, source, "prime") > 0 or Instr(1, source, "amazon") > 0 then return 3
+    if Instr(1, source, "paramount") > 0 then return 4
+    if Instr(1, source, "apple") > 0 then return 5
+    if Instr(1, source, "hulu") > 0 then return 6
+    if Instr(1, source, "crunchyroll") > 0 then return 7
+    if Instr(1, source, "starz") > 0 then return 8
+    if Instr(1, source, "vix") > 0 then return 9
+    return -1
+end function
+
+sub setVisibleItems(mediaType as String, platformIndex as Integer, query as String)
+    m.visibleItems = []
+    q = LCase(query.Trim())
+    for each item in m.allItems
+        typeOk = (mediaType = "" or item.mediaType = mediaType)
+        platformOk = (platformIndex < 0 or item.platformIndex = platformIndex or (item.platformIndex = -1 and platformIndex <> 7))
+        queryOk = true
+        if q <> ""
+            haystack = LCase(item.name)
+            if item.description <> invalid then haystack = haystack + " " + LCase(item.description.ToStr())
+            if Instr(1, haystack, q) = 0 then queryOk = false
+        end if
+        if typeOk and platformOk and queryOk then m.visibleItems.Push(item)
+    end for
     m.posterUrls = []
     m.posterTitles = []
     m.posterIds = []
     m.posterTypes = []
-    for each item in allItems
-        if m.posterUrls.Count() >= 24 then exit for
+    m.posterPlatforms = []
+    for each item in m.visibleItems
+        if m.posterUrls.Count() >= 60 then exit for
         m.posterUrls.Push(item.poster)
         m.posterTitles.Push(item.name)
         m.posterIds.Push(item.id)
         m.posterTypes.Push(item.mediaType)
+        m.posterPlatforms.Push(item.platformIndex)
     end for
     if m.contentIndex >= m.posterUrls.Count() then m.contentIndex = 0
 end sub
 
-sub showCatalog(sectionName)
+sub showCatalog(sectionName as String)
+    mediaType = ""
+    if sectionName = "PELICULAS" then mediaType = "movie"
+    if sectionName = "SERIES" then mediaType = "series"
+    setVisibleItems(mediaType, m.activePlatform, "")
     clearScreen()
     m.screen = "catalog"
+    m.focusArea = "rail"
     m.currentSection = sectionName
     rect(m.group, 0, 0, 1280, 720, "0x050505FF", 1)
     txt(m.group, m.platforms[m.activePlatform], 130, 34, 700, 54, "font:LargeSystemFont", accentColor())
     txt(m.group, sectionName + " DE " + m.platforms[m.activePlatform], 132, 100, 950, 34, "font:MediumSystemFont", "0xFFFFFFFF")
-    if sectionName = "PELICULAS"
-        drawPosterRow("TOP 10  ·  PELÍCULAS DESTACADAS", 245, m.contentIndex)
-        drawPosterRow("NUEVOS LANZAMIENTOS", 535, -1)
+    if m.posterUrls.Count() = 0
+        txt(m.group, "NO HAY TÍTULOS EN LOS CATÁLOGOS INSTALADOS PARA ESTA SECCIÓN.", 132, 210, 1000, 42, "font:MediumSystemFont", "0xAAAAAAFF")
+    else if sectionName = "PELICULAS"
+        drawPosterRow("TOP 10  ·  PELÍCULAS DESTACADAS", 245, m.contentIndex, 0)
+        drawPosterRow("MÁS PELÍCULAS", 535, -1, 6)
     else if sectionName = "SERIES"
-        drawPosterRow("TOP 10  ·  SERIES DESTACADAS", 245, m.contentIndex)
-        drawPosterRow("SERIES RECIENTES", 535, -1)
+        drawPosterRow("SERIES DESTACADAS", 245, m.contentIndex, 0)
+        drawPosterRow("MÁS SERIES", 535, -1, 6)
     else
-        drawPosterRow("RECOMENDADOS", 245, m.contentIndex)
+        drawPosterRow("RECOMENDADOS", 245, m.contentIndex, 0)
     end if
     drawRail()
 end sub
 
 sub showSearch()
+    setVisibleItems("", -1, m.searchQuery)
     clearScreen()
     m.screen = "search"
+    m.focusArea = "content"
     rect(m.group, 0, 0, 1280, 720, "0x050505FF", 1)
     txt(m.group, "BUSCAR EN ROKUADDONS", 132, 55, 850, 60, "font:LargeSystemFont", "0xFFFFFFFF")
     rect(m.group, 132, 150, 950, 70, "0x202020FF", 1)
-    txt(m.group, "BUSCA PELÍCULAS, SERIES Y PERSONAS", 160, 150, 900, 70, "font:MediumSystemFont", "0x888888FF")
-    txt(m.group, "RESULTADOS DE TODAS LAS PLATAFORMAS", 132, 270, 850, 34, "font:SmallSystemFont", "0xD8B66AFF")
-    txt(m.group, "La búsqueda se conectará a los catálogos en una etapa posterior.", 132, 325, 900, 34, "font:SmallSystemFont", "0x888888FF")
+    label = "PULSA OK PARA ESCRIBIR UNA BÚSQUEDA"
+    if m.searchQuery <> "" then label = m.searchQuery
+    txt(m.group, label, 160, 150, 900, 70, "font:MediumSystemFont", "0xFFFFFFFF")
+    txt(m.group, "RESULTADOS DE TODOS LOS CATÁLOGOS", 132, 270, 850, 34, "font:SmallSystemFont", "0xD8B66AFF")
+    if m.posterUrls.Count() = 0
+        txt(m.group, "ESCRIBE UN TÍTULO PARA BUSCAR EN LOS CATÁLOGOS CARGADOS.", 132, 325, 900, 34, "font:SmallSystemFont", "0x888888FF")
+    else
+        drawPosterRow("RESULTADOS", 390, m.contentIndex, 0)
+    end if
     drawRail()
+end sub
+
+sub showSearchKeyboard()
+    dialog = CreateObject("roSGNode", "KeyboardDialog")
+    dialog.title = "BUSCAR PELÍCULAS Y SERIES"
+    dialog.text = m.searchQuery
+    dialog.buttons = ["BUSCAR", "CANCELAR"]
+    dialog.observeField("buttonSelected", "onSearchKeyboardButton")
+    m.top.dialog = dialog
+end sub
+
+sub onSearchKeyboardButton()
+    dialog = m.top.dialog
+    if dialog = invalid then return
+    selected = dialog.buttonSelected
+    value = dialog.text.Trim()
+    m.top.dialog = invalid
+    if selected = 0 then m.searchQuery = value
+    m.contentIndex = 0
+    showSearch()
 end sub
 
 sub showSettings()
@@ -438,6 +523,7 @@ sub showAddonInstallError()
 end sub
 
 sub showDetails(index as Integer)
+    if index < 0 or index >= m.posterUrls.Count() then return
     m.detailIndex = index
     clearScreen()
     m.screen = "details"
@@ -446,8 +532,11 @@ sub showDetails(index as Integer)
     txt(m.group, m.posterTitles[index], 475, 100, 700, 70, "font:LargeSystemFont", "0xFFFFFFFF")
     txt(m.group, "PLATAFORMA: " + m.platforms[m.activePlatform], 480, 190, 650, 36, "font:MediumSystemFont", accentColor())
     txt(m.group, "ID DE CATÁLOGO: " + m.posterIds[index], 480, 245, 650, 30, "font:SmallSystemFont", "0xAAAAAAFF")
-    txt(m.group, "OK  ·  BUSCAR FUENTES DE REPRODUCCIÓN", 480, 365, 700, 42, "font:MediumSystemFont", "0xD8B66AFF")
-    txt(m.group, "ATRÁS  ·  REGRESAR AL CATÁLOGO", 480, 420, 700, 32, "font:SmallSystemFont", "0x888888FF")
+    if m.visibleItems[index].description <> invalid
+        txt(m.group, m.visibleItems[index].description, 480, 285, 650, 62, "font:SmallSystemFont", "0xCCCCCCFF")
+    end if
+    txt(m.group, "OK  ·  BUSCAR FUENTES EN ADDONS INSTALADOS", 480, 390, 700, 42, "font:MediumSystemFont", "0xD8B66AFF")
+    txt(m.group, "ATRÁS  ·  REGRESAR AL CATÁLOGO", 480, 450, 700, 32, "font:SmallSystemFont", "0x888888FF")
 end sub
 
 sub showStreams()
@@ -471,6 +560,7 @@ sub showStreams()
 end sub
 
 sub startPlayback(index as Integer)
+    if index < 0 or index >= m.streams.Count() then return
     stream = m.streams[index]
     if stream.url = invalid then return
     clearScreen()
@@ -480,9 +570,8 @@ sub startPlayback(index as Integer)
     content = CreateObject("roSGNode", "ContentNode")
     content.url = stream.url
     content.title = m.posterTitles[m.detailIndex]
-    content.streamFormat = "hls"
-    if stream.behaviorHints <> invalid and stream.behaviorHints.bingeGroup <> invalid
-        content.streamFormat = "hls"
+    if stream.detectedFormat <> invalid and stream.detectedFormat <> ""
+        content.streamFormat = stream.detectedFormat
     end if
     video.content = content
     video.width = 1280
