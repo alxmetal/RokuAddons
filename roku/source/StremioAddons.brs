@@ -74,19 +74,19 @@ function StremioInstallAddon(baseUrl as String) as Object
     if StremioIsAdultAddon(manifest) then
         return { ok: false, error: "ADDON_NOT_ALLOWED", addon: invalid }
     end if
-    addons = RokuLoadInstalledAddons()
+    addons = StremioLoadInstalledAddons()
     for each current in addons
         if LCase(current.id) = LCase(entry.id) or LCase(current.baseUrl) = LCase(entry.baseUrl)
             current.name = entry.name
             current.version = entry.version
             current.baseUrl = entry.baseUrl
             current.enabled = true
-            RokuSaveInstalledAddons(addons)
+            StremioSaveInstalledAddons(addons)
             return { ok: true, addon: current, updated: true }
         end if
     end for
     addons.Push(entry)
-    RokuSaveInstalledAddons(addons)
+    StremioSaveInstalledAddons(addons)
     return { ok: true, addon: entry, updated: false }
 end function
 
@@ -144,3 +144,19 @@ function StremioGetStreams(addon as Object, mediaType as String, mediaId as Stri
     result.ok = true
     return result
 end function
+
+function StremioLoadInstalledAddons() as Object
+    section = CreateObject("roRegistrySection", "RokuAddons")
+    raw = ""
+    if section.Exists("installedAddonsJson") then raw = section.Read("installedAddonsJson")
+    if raw = "" then return []
+    parsed = ParseJson(raw)
+    if parsed = invalid then return []
+    return parsed
+end function
+
+sub StremioSaveInstalledAddons(addons as Object)
+    section = CreateObject("roRegistrySection", "RokuAddons")
+    section.Write("installedAddonsJson", FormatJson(addons))
+    section.Flush()
+end sub
