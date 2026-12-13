@@ -141,8 +141,23 @@ function StremioGetStreams(addon as Object, mediaType as String, mediaId as Stri
         return result
     end if
     for each stream in payload.streams
-        if stream.url <> invalid and Left(LCase(stream.url), 8) = "https://" and Instr(1, LCase(stream.url), ".mkv") = 0
+        if stream.url <> invalid and Left(LCase(stream.url), 8) = "https://"
             if stream.name = invalid then stream.name = addon.name
+            stream.addonId = addon.id
+            stream.addonName = addon.name
+            stream.detectedFormat = ""
+            lowerUrl = LCase(stream.url)
+            if Instr(1, lowerUrl, ".m3u8") > 0 then stream.detectedFormat = "hls"
+            if Instr(1, lowerUrl, ".mpd") > 0 then stream.detectedFormat = "dash"
+            if Instr(1, lowerUrl, ".mp4") > 0 then stream.detectedFormat = "mp4"
+            if stream.behaviorHints <> invalid
+                if stream.behaviorHints.filename <> invalid
+                    fileName = LCase(stream.behaviorHints.filename)
+                    if Instr(1, fileName, ".m3u8") > 0 then stream.detectedFormat = "hls"
+                    if Instr(1, fileName, ".mpd") > 0 then stream.detectedFormat = "dash"
+                    if Instr(1, fileName, ".mp4") > 0 then stream.detectedFormat = "mp4"
+                end if
+            end if
             result.streams.Push(stream)
         end if
     end for
