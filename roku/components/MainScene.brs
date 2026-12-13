@@ -462,6 +462,10 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         if key = "back" then showSettings() else showAddons()
         return true
     end if
+    if m.screen = "installError"
+        if key = "OK" or key = "back" then showSettings()
+        return true
+    end if
     if m.screen = "connection"
         if key = "back" then showSettings()
         return true
