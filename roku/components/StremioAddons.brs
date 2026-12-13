@@ -126,7 +126,9 @@ function StremioGetStreams(addon as Object, mediaType as String, mediaId as Stri
         result.error = "UNSUPPORTED_TYPE"
         return result
     end if
-    safeId = CreateObject("roUrlTransfer").Escape(mediaId)
+    resolvedId = mediaId
+    if mediaType = "series" and Instr(1, resolvedId, ":") = 0 then resolvedId = resolvedId + ":1:1"
+    safeId = CreateObject("roUrlTransfer").Escape(resolvedId)
     url = addon.baseUrl + "/stream/" + mediaType + "/" + safeId + ".json"
     response = StremioHttpGet(url)
     if not response.ok then
@@ -139,7 +141,7 @@ function StremioGetStreams(addon as Object, mediaType as String, mediaId as Stri
         return result
     end if
     for each stream in payload.streams
-        if stream.url <> invalid and Left(LCase(stream.url), 8) = "https://"
+        if stream.url <> invalid and Left(LCase(stream.url), 8) = "https://" and Instr(1, LCase(stream.url), ".mkv") = 0
             if stream.name = invalid then stream.name = addon.name
             result.streams.Push(stream)
         end if
