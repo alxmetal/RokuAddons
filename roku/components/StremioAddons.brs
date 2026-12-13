@@ -160,3 +160,21 @@ sub StremioSaveInstalledAddons(addons as Object)
     section.Write("installedAddonsJson", FormatJson(addons))
     section.Flush()
 end sub
+
+function StremioResolveStreams(mediaType as String, mediaId as String) as Object
+    combined = []
+    addons = StremioLoadInstalledAddons()
+    for each addon in addons
+        if addon.enabled = invalid or addon.enabled
+            response = StremioGetStreams(addon, mediaType, mediaId)
+            if response.ok
+                for each stream in response.streams
+                    stream.addonId = addon.id
+                    stream.addonName = addon.name
+                    combined.Push(stream)
+                end for
+            end if
+        end if
+    end for
+    return combined
+end function
