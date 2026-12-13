@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RokuAddons · Instalar addon</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#080808;color:#f5f5f5;font:16px system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}.panel{width:min(560px,100%);background:#151515;border:1px solid #303030;border-radius:18px;padding:28px}h1{font-size:25px;margin:0 0 10px;color:#d8b66a}p{color:#bbb;line-height:1.5}label{display:block;margin:22px 0 8px}input{width:100%;padding:15px;border-radius:9px;border:1px solid #555;background:#080808;color:white;font-size:15px}button{width:100%;margin-top:16px;padding:15px;border:0;border-radius:9px;background:#d8b66a;color:#111;font-weight:700;font-size:16px}small{display:block;color:#999;margin-top:16px;line-height:1.5}#status{margin-top:14px;color:#d8b66a;overflow-wrap:anywhere}
+</style>
+</head>
+<body><main class="panel">
+<h1>RokuAddons</h1>
+<p>Instala un addon compatible con Stremio directamente en tu Roku. Ambos dispositivos deben estar conectados a la misma red Wi-Fi.</p>
+<label for="manifest">URL del manifiesto del addon</label>
+<input id="manifest" type="url" placeholder="https://ejemplo.com/manifest.json" autocomplete="url">
+<button id="send">Enviar a Roku</button>
+<div id="status" role="status"></div>
+<small>Solo se aceptan direcciones HTTPS. Si el navegador bloquea la conexión local, copia la dirección del manifiesto e instálala desde Ajustes → Instalar addon por URL en RokuAddons.</small>
+</main>
+<script>
+const params=new URLSearchParams(location.search);
+const ip=params.get("ip");
+const status=document.getElementById("status");
+document.getElementById("send").addEventListener("click",()=>{
+ const value=document.getElementById("manifest").value.trim();
+ if(!ip){status.textContent="No se recibió la dirección IP del Roku.";return;}
+ if(!/^https:\/\//i.test(value)){status.textContent="La dirección debe comenzar con https://";return;}
+ const action="http://"+ip+":8060/launch/dev?contentId="+encodeURIComponent(value)+"&mediaType=addon";
+ status.textContent="Enviando la solicitud al Roku…";
+ const form=document.createElement("form");form.method="POST";form.action=action;form.target="_blank";
+ document.body.appendChild(form);form.submit();form.remove();
+ status.textContent="Solicitud enviada. Comprueba la pantalla de RokuAddons.";
+});
+</script>
+</body></html>
