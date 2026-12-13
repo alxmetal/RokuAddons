@@ -189,9 +189,12 @@ function StremioGetCatalogItems(mediaType as String) as Object
     addons = StremioLoadInstalledAddons()
     for each addon in addons
         if addon.enabled = invalid or addon.enabled
+            catalogCount = 0
             if addon.catalogs <> invalid
                 for each catalog in addon.catalogs
+                    if catalogCount >= 3 then exit for
                     if catalog.type = mediaType and catalog.id <> invalid
+                        catalogCount = catalogCount + 1
                         url = addon.baseUrl + "/catalog/" + mediaType + "/" + CreateObject("roUrlTransfer").Escape(catalog.id) + ".json"
                         response = StremioHttpGet(url)
                         if response.ok
