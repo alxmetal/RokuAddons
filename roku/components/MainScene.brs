@@ -31,6 +31,7 @@ sub init()
     m.streamIndex = 0
     m.streams = []
     m.videoNode = invalid
+    m.catalogsLoaded = false
     m.activeProfile = RokuLoadProfile()
     m.profileIndex = m.activeProfile
     m.activePlatform = RokuLoadPlatform()
@@ -155,6 +156,7 @@ sub drawPosterRow(titleText, y, selected)
 end sub
 
 sub showHome()
+    if not m.catalogsLoaded then loadAddonCatalogs()
     clearScreen()
     m.screen = "home"
     rect(m.group, 0, 0, 1280, 720, "0x050505FF", 1)
@@ -167,6 +169,32 @@ sub showHome()
     txt(m.group, m.platforms[m.activePlatform] + "  ·  EXPLORA SU CATÁLOGO", 134, 245, 700, 30, "font:SmallSystemFont", accentColor())
     drawPosterRow("TENDENCIAS EN TUS PLATAFORMAS", 405, m.contentIndex)
     drawRail()
+end sub
+
+sub loadAddonCatalogs()
+    m.catalogsLoaded = true
+    movieItems = StremioGetCatalogItems("movie")
+    seriesItems = StremioGetCatalogItems("series")
+    allItems = []
+    for each item in movieItems
+        allItems.Push(item)
+    end for
+    for each item in seriesItems
+        allItems.Push(item)
+    end for
+    if allItems.Count() = 0 then return
+    m.posterUrls = []
+    m.posterTitles = []
+    m.posterIds = []
+    m.posterTypes = []
+    for each item in allItems
+        if m.posterUrls.Count() >= 24 then exit for
+        m.posterUrls.Push(item.poster)
+        m.posterTitles.Push(item.name)
+        m.posterIds.Push(item.id)
+        m.posterTypes.Push(item.mediaType)
+    end for
+    if m.contentIndex >= m.posterUrls.Count() then m.contentIndex = 0
 end sub
 
 sub showCatalog(sectionName)
