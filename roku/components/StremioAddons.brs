@@ -192,24 +192,36 @@ function StremioGetCatalogItems(mediaType as String) as Object
             catalogCount = 0
             if addon.catalogs <> invalid
                 for each catalog in addon.catalogs
-                    if catalogCount >= 3 then exit for
+                    if catalogCount >= 12 then exit for
                     if catalog.type = mediaType and catalog.id <> invalid
                         catalogCount = catalogCount + 1
-                        url = addon.baseUrl + "/catalog/" + mediaType + "/" + CreateObject("roUrlTransfer").Escape(catalog.id) + ".json"
+                        catalogId = CreateObject("roUrlTransfer").Escape(catalog.id)
+                        url = addon.baseUrl + "/catalog/" + mediaType + "/" + catalogId + ".json"
                         response = StremioHttpGet(url)
                         if response.ok
                             payload = ParseJson(response.body)
                             if payload <> invalid and payload.metas <> invalid
                                 for each meta in payload.metas
                                     if meta.id <> invalid and meta.name <> invalid and meta.poster <> invalid
-                                        found = false
-                                        for each existing in results
-                                            if existing.id = meta.id then found = true
-                                        end for
-                                        if not found
-                                            meta.addonName = addon.name
-                                            meta.mediaType = mediaType
-                                            results.Push(meta)
+                                        adultItem = false
+                                        if meta.isAdult = true then adultItem = true
+                                        if meta.adult = true then adultItem = true
+                                        if meta.genre <> invalid
+                                            if LCase(meta.genre.ToStr()) = "adult" or LCase(meta.genre.ToStr()) = "hentai" then adultItem = true
+                                        end if
+                                        if not adultItem
+                                            found = false
+                                            for each existing in results
+                                                if existing.id = meta.id and existing.mediaType = mediaType then found = true
+                                            end for
+                                            if not found
+                                                meta.addonName = addon.name
+                                                meta.catalogId = catalog.id
+                                                meta.catalogName = ""
+                                                if catalog.name <> invalid then meta.catalogName = catalog.name
+                                                meta.mediaType = mediaType
+                                                results.Push(meta)
+                                            end if
                                         end if
                                     end if
                                 end for
