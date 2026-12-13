@@ -42,7 +42,7 @@ sub RokuLoadAddonPreferences(addons as Object, enabled as Object)
     section = CreateObject("roRegistrySection", "RokuAddons")
     for i = 0 to addons.Count() - 1
         key = "addonEnabled_" + Str(i).Trim()
-        if section.Exists(key)
+        if section.Exists(key) then
             enabled[i] = (section.Read(key) = "1")
         end if
     end for
@@ -66,7 +66,7 @@ sub RokuLoadPosterReferences(posters as Object)
     section = CreateObject("roRegistrySection", "RokuAddons")
     for i = 0 to posters.Count() - 1
         key = "posterReference_" + Str(i).Trim()
-        if section.Exists(key)
+        if section.Exists(key) then
             posters[i] = section.Read(key)
         end if
     end for
