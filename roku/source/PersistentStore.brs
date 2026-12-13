@@ -75,3 +75,28 @@ end sub
 sub RokuSavePosterReference(index as Integer, uri as String)
     RokuWriteSetting("posterReference_" + Str(index).Trim(), uri)
 end sub
+
+function RokuLoadInstalledAddons() as Object
+    section = CreateObject("roRegistrySection", "RokuAddons")
+    raw = ""
+    if section.Exists("installedAddonsJson") then raw = section.Read("installedAddonsJson")
+    if raw = "" then return []
+    parsed = ParseJson(raw)
+    if parsed = invalid then return []
+    return parsed
+end function
+
+sub RokuSaveInstalledAddons(addons as Object)
+    section = CreateObject("roRegistrySection", "RokuAddons")
+    section.Write("installedAddonsJson", FormatJson(addons))
+    section.Flush()
+end sub
+
+sub RokuRemoveInstalledAddon(addonId as String)
+    addons = RokuLoadInstalledAddons()
+    remaining = []
+    for each addon in addons
+        if LCase(addon.id) <> LCase(addonId) then remaining.Push(addon)
+    end for
+    RokuSaveInstalledAddons(remaining)
+end sub
