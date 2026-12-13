@@ -68,9 +68,11 @@ function StremioInstallAddon(baseUrl as String) as Object
         version: ""
         baseUrl: checked.baseUrl
         enabled: true
+        catalogs: []
         installedAt: CreateObject("roDateTime").AsSeconds().ToStr()
     }
     if manifest.version <> invalid then entry.version = manifest.version
+    if manifest.catalogs <> invalid then entry.catalogs = manifest.catalogs
     if StremioIsAdultAddon(manifest) then
         return { ok: false, error: "ADDON_NOT_ALLOWED", addon: invalid }
     end if
@@ -177,4 +179,40 @@ function StremioResolveStreams(mediaType as String, mediaId as String) as Object
         end if
     end for
     return combined
+end function
+
+function StremioGetCatalogItems(mediaType as String) as Object
+    results = []
+    addons = StremioLoadInstalledAddons()
+    for each addon in addons
+        if addon.enabled = invalid or addon.enabled
+            if addon.catalogs <> invalid
+                for each catalog in addon.catalogs
+                    if catalog.type = mediaType and catalog.id <> invalid
+                        url = addon.baseUrl + "/catalog/" + mediaType + "/" + CreateObject("roUrlTransfer").Escape(catalog.id) + ".json"
+                        response = StremioHttpGet(url)
+                        if response.ok
+                            payload = ParseJson(response.body)
+                            if payload <> invalid and payload.metas <> invalid
+                                for each meta in payload.metas
+                                    if meta.id <> invalid and meta.name <> invalid and meta.poster <> invalid
+                                        found = false
+                                        for each existing in results
+                                            if existing.id = meta.id then found = true
+                                        end for
+                                        if not found
+                                            meta.addonName = addon.name
+                                            meta.mediaType = mediaType
+                                            results.Push(meta)
+                                        end if
+                                    end if
+                                end for
+                            end if
+                        end if
+                    end if
+                end for
+            end if
+        end if
+    end for
+    return results
 end function
